@@ -17,8 +17,8 @@ MeleePad
 
 | Component | MeleePad fork commit | Upstream base |
 | --- | --- | --- |
-| modernGekko | [`9be2c5b0a4ef1a3dfacee4de1bce6094c12abb6d`](https://github.com/chrissotraidis/ModernGekko/commit/9be2c5b0a4ef1a3dfacee4de1bce6094c12abb6d) | [`048c426ba3db0369e40826d22ad3adcce7fe7c58`](https://github.com/ExpansionPak/ModernGekko/commit/048c426ba3db0369e40826d22ad3adcce7fe7c58) |
-| recompCore | [`3f2a51fb1b29476432aa755fa9916c808bac45a9`](https://github.com/chrissotraidis/RecompCore/commit/3f2a51fb1b29476432aa755fa9916c808bac45a9) | [`e13ab348f13cd67879f6db6e9d7185410f8f62c6`](https://github.com/ExpansionPak/RecompCore/commit/e13ab348f13cd67879f6db6e9d7185410f8f62c6) |
+| modernGekko | [`ab4e85c3d1fb6a0f4bc04ced5374c40761610213`](https://github.com/chrissotraidis/ModernGekko/commit/ab4e85c3d1fb6a0f4bc04ced5374c40761610213) | [`048c426ba3db0369e40826d22ad3adcce7fe7c58`](https://github.com/ExpansionPak/ModernGekko/commit/048c426ba3db0369e40826d22ad3adcce7fe7c58) |
+| recompCore | [`3b3ca79afedf467708a42bb79649de814c3d2a3b`](https://github.com/chrissotraidis/RecompCore/commit/3b3ca79afedf467708a42bb79649de814c3d2a3b) | [`e13ab348f13cd67879f6db6e9d7185410f8f62c6`](https://github.com/ExpansionPak/RecompCore/commit/e13ab348f13cd67879f6db6e9d7185410f8f62c6) |
 | dolRecomp | [`7a18425130a98596364d6063a49562d0f731230b`](https://github.com/chrissotraidis/DolRecomp/commit/7a18425130a98596364d6063a49562d0f731230b) | [`93b881c8f73df1d64a88491f2aa50c7c9ed2384d`](https://github.com/ExpansionPak/DolRecomp/commit/93b881c8f73df1d64a88491f2aa50c7c9ed2384d) |
 | enet | [`c8827b136c5681d0b12d30a0746492527d7cfced`](https://github.com/chrissotraidis/enet/commit/c8827b136c5681d0b12d30a0746492527d7cfced) | [`2662c0de09e36f2a2030ccc2c528a3e4c9e8138a`](https://github.com/lsalzman/enet/commit/2662c0de09e36f2a2030ccc2c528a3e4c9e8138a) |
 
