@@ -559,6 +559,30 @@ static NSUInteger MeleePadRegularFileCount(NSString *directory) {
     [self startInputConsumer];
     [self observeControllers];
     [self startAutomatedNetplayIfRequested];
+    [self startExitAndPlayCycleIfRequested];
+}
+
+/* DEBUG hook: -meleepadExitPlayCycle <seconds> repeatedly runs the game for
+ * that long, takes the ••• menu's Exit to Home, then presses Play again, so a
+ * device can exercise restarting the game in one process without touch. */
+- (void)startExitAndPlayCycleIfRequested {
+    NSArray<NSString *> *arguments = NSProcessInfo.processInfo.arguments;
+    NSUInteger index = [arguments indexOfObject:@"-meleepadExitPlayCycle"];
+    if (index == NSNotFound || index + 1 >= arguments.count)
+        return;
+    const double seconds = MAX(arguments[index + 1].doubleValue, 10.0);
+    __weak MeleePadGameViewController *weakSelf = self;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(seconds * NSEC_PER_SEC)),
+                   dispatch_get_main_queue(), ^{
+        MeleePadLog(@"exit-play cycle: exit to home");
+        [weakSelf gameOverlayRequestsExitToHome:nil];
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(5 * NSEC_PER_SEC)),
+                       dispatch_get_main_queue(), ^{
+            MeleePadLog(@"exit-play cycle: play");
+            [weakSelf playFromHome];
+            [weakSelf startExitAndPlayCycleIfRequested];
+        });
+    });
 }
 
 - (void)startAutomatedNetplayIfRequested {

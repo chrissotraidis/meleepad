@@ -22,7 +22,7 @@ MeleePad
 | recompCore | [`3f2a51fb1b29476432aa755fa9916c808bac45a9`](https://github.com/chrissotraidis/RecompCore/commit/3f2a51fb1b29476432aa755fa9916c808bac45a9) | [`e13ab348f13cd67879f6db6e9d7185410f8f62c6`](https://github.com/ExpansionPak/RecompCore/commit/e13ab348f13cd67879f6db6e9d7185410f8f62c6) |
 | dolRecomp | [`7a18425130a98596364d6063a49562d0f731230b`](https://github.com/chrissotraidis/DolRecomp/commit/7a18425130a98596364d6063a49562d0f731230b) | [`93b881c8f73df1d64a88491f2aa50c7c9ed2384d`](https://github.com/ExpansionPak/DolRecomp/commit/93b881c8f73df1d64a88491f2aa50c7c9ed2384d) |
 | enet | [`c8827b136c5681d0b12d30a0746492527d7cfced`](https://github.com/chrissotraidis/enet/commit/c8827b136c5681d0b12d30a0746492527d7cfced) | [`2662c0de09e36f2a2030ccc2c528a3e4c9e8138a`](https://github.com/lsalzman/enet/commit/2662c0de09e36f2a2030ccc2c528a3e4c9e8138a) |
-| meleePc | [`502f64373666ac2cb18c796a3ce65305dd8409d3`](https://github.com/chrissotraidis/melee-pc/commit/502f64373666ac2cb18c796a3ce65305dd8409d3) | [`0fb0af3304d3469308b5574369a6ec86f145632f`](https://github.com/999sian/melee-pc/commit/0fb0af3304d3469308b5574369a6ec86f145632f) |
+| meleePc | [`89fbb4ec1a06503d98f06dc9487180ba3b8b615b`](https://github.com/chrissotraidis/melee-pc/commit/89fbb4ec1a06503d98f06dc9487180ba3b8b615b) | [`0fb0af3304d3469308b5574369a6ec86f145632f`](https://github.com/999sian/melee-pc/commit/0fb0af3304d3469308b5574369a6ec86f145632f) |
 
 The melee-pc fork adds Alex Scott's replay-parity commits from
 [melee-pc-parity](https://github.com/alexscott2718-gif/melee-pc-parity) and

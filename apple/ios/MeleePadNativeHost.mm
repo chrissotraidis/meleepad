@@ -6,6 +6,7 @@
 #include <atomic>
 #include <cstdio>
 #include <dlfcn.h>
+#include <vector>
 
 #import "MeleePadControllerMapping.h"
 #import "MeleePadDiagnostics.h"
@@ -134,6 +135,93 @@ MeleeEnginePad EnginePad(MeleePadInputState input, bool connected) {
     pad.connected = connected;
     return pad;
 }
+
+/* Device testing without touching the screen: when MeleePad is launched with
+ * MELEEPAD_NATIVE_INPUT_SCRIPT=<file in Documents>, player one follows that
+ * file instead of touch and controllers. Each line is
+ *   <milliseconds> <buttons|-> [stickX stickY [cStickX cStickY [L R]]]
+ * with buttons such as A+START. Copying a new file to the device restarts it;
+ * once it ends, ordinary input returns. Unset, nothing here runs. */
+struct ScriptStep {
+    double seconds;
+    MeleePadInputState input;
+};
+
+uint16_t ScriptButtons(NSString *field) {
+    static NSDictionary<NSString *, NSNumber *> *names = @{
+        @"A": @(MeleePadButtonA), @"B": @(MeleePadButtonB), @"X": @(MeleePadButtonX),
+        @"Y": @(MeleePadButtonY), @"Z": @(MeleePadButtonZ), @"L": @(MeleePadButtonL),
+        @"R": @(MeleePadButtonR), @"START": @(MeleePadButtonStart),
+        @"UP": @(MeleePadButtonDpadUp), @"DOWN": @(MeleePadButtonDpadDown),
+        @"LEFT": @(MeleePadButtonDpadLeft), @"RIGHT": @(MeleePadButtonDpadRight),
+    };
+    uint16_t buttons = 0;
+    for (NSString *name in [field.uppercaseString componentsSeparatedByString:@"+"])
+        buttons |= names[name].unsignedShortValue;
+    return buttons;
+}
+
+class InputScript {
+public:
+    bool Apply(MeleePadInputState *input) {
+        static NSString *name = NSProcessInfo.processInfo.environment[@"MELEEPAD_NATIVE_INPUT_SCRIPT"];
+        if (name.length == 0)
+            return false;
+        const CFAbsoluteTime now = CFAbsoluteTimeGetCurrent();
+        if (now - lastCheck_ > 0.25) {
+            lastCheck_ = now;
+            Reload([NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES)
+                       .firstObject stringByAppendingPathComponent:name], now);
+        }
+        double elapsed = now - started_;
+        for (const ScriptStep &step : steps_) {
+            if (elapsed < step.seconds) {
+                *input = step.input;
+                return true;
+            }
+            elapsed -= step.seconds;
+        }
+        return false;
+    }
+
+private:
+    void Reload(NSString *path, CFAbsoluteTime now) {
+        NSDate *modified = [NSFileManager.defaultManager attributesOfItemAtPath:path error:nil]
+            .fileModificationDate;
+        if (modified == nil || [modified isEqualToDate:modified_])
+            return;
+        modified_ = modified;
+        steps_.clear();
+        NSString *text = [NSString stringWithContentsOfFile:path encoding:NSUTF8StringEncoding error:nil];
+        for (NSString *line in [text componentsSeparatedByCharactersInSet:NSCharacterSet.newlineCharacterSet]) {
+            NSArray<NSString *> *fields = [line componentsSeparatedByCharactersInSet:
+                NSCharacterSet.whitespaceCharacterSet];
+            fields = [fields filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"length > 0"]];
+            if (fields.count < 2 || [fields[0] hasPrefix:@"#"])
+                continue;
+            ScriptStep step = {fields[0].doubleValue / 1000.0, {}};
+            step.input.buttons = ScriptButtons(fields[1]);
+            auto value = [&](NSUInteger index) { return fields.count > index ? fields[index].intValue : 0; };
+            step.input.stickX = static_cast<int8_t>(value(2));
+            step.input.stickY = static_cast<int8_t>(value(3));
+            step.input.cStickX = static_cast<int8_t>(value(4));
+            step.input.cStickY = static_cast<int8_t>(value(5));
+            step.input.triggerL = static_cast<uint8_t>(value(6));
+            step.input.triggerR = static_cast<uint8_t>(value(7));
+            step.input.connected = 1;
+            steps_.push_back(step);
+        }
+        started_ = now;
+        MeleePadLog(@"native input script loaded steps=%lu", (unsigned long)steps_.size());
+    }
+
+    std::vector<ScriptStep> steps_;
+    NSDate *modified_;
+    CFAbsoluteTime started_ = 0;
+    CFAbsoluteTime lastCheck_ = 0;
+};
+
+InputScript gInputScript;
 
 } // namespace
 
@@ -351,6 +439,7 @@ MeleeEnginePad EnginePad(MeleePadInputState input, bool connected) {
     if (api == nullptr || !gSessionActive.load())
         return;
     [self reportSurfaceSize];
+    gInputScript.Apply(&input);
     gPads[0] = EnginePad(input, true);
     api->setPad(0, &gPads[0]);
 }

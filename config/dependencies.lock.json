@@ -4,7 +4,7 @@
   "repositories": {
     "meleePc": {
       "url": "https://github.com/chrissotraidis/melee-pc.git",
-      "revision": "502f64373666ac2cb18c796a3ce65305dd8409d3",
+      "revision": "89fbb4ec1a06503d98f06dc9487180ba3b8b615b",
       "upstreamRevision": "0fb0af3304d3469308b5574369a6ec86f145632f",
       "upstreamUrl": "https://github.com/999sian/melee-pc.git"
     },
