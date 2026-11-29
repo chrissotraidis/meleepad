@@ -24,6 +24,15 @@ The Apple integration builds on SunPad. Melee decompilation, m-ex, and Slippi
 sources retain their original notices and attribution. Their presence as research
 references does not imply that every reference is linked into a public build.
 
+The native v1.02 engine (`ref/melee-pc`, a maintained fork of
+[999sian/melee-pc](https://github.com/999sian/melee-pc)) carries melee-pc's
+GPL-3.0-or-later port code, Aurora's MIT license, and the licenses of the
+libraries it fetches and links (SDL3, Dawn, nod, RmlUi, libpng, zlib-ng, fmt,
+abseil, SQLite and others), each retained in its own source. Its game code is
+the Melee decompilation, which carries no license grant; melee-pc's LICENSE.md
+says so, and MeleePad does not relicense it. The engine is built on the
+player's machine and is never part of the published app.
+
 The NSO GameCube controller support in `apple/ios/NSOGC` is a copy of NSOGCKit from
 [pookee/nso-gamecube-ios](https://github.com/pookee/nso-gamecube-ios) at `fe4a2e4`,
 linked into the iPhone and iPad app under the MIT license:
