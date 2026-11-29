@@ -15,6 +15,9 @@ claim authorship of the recompilation tools, compatibility runtime, or game.
 | [m-ex / Akaneia contributors](https://github.com/akaneia/m-ex) | Melee modding and expansion reference |
 | [ENet — Lee Salzman and contributors](https://github.com/lsalzman/enet) | Peer transport; MeleePad retains a reviewed startup RTT adjustment |
 | [Project Slippi and contributors](https://github.com/project-slippi) | Slippi protocol, matchmaking, rollback, replay support and Rust FFI adapted for native iOS/iPadOS play |
+| [melee-pc — 999sian and contributors](https://github.com/999sian/melee-pc) | The native v1.02 engine: the decompilation ported to 64-bit hosts on Aurora, SDL3 and Dawn |
+| [melee-pc replay parity — Alex Scott](https://github.com/alexscott2718-gif/melee-pc-parity) | Slippi replay playback, the console's fused multiply-adds, Gekko matrix rounding, the game's own trig and UCF 0.84 in the native engine |
+| [Aurora — Luke Street and contributors](https://github.com/encounter/aurora) | GameCube SDK compatibility layer and WebGPU renderer used by the native engine |
 
 ModernGekko's [upstream credits](https://github.com/ExpansionPak/ModernGekko#credits)
 recognize SpecialK / aharonahdoot for RecompCore, the Dolphin team for its

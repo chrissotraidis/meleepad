@@ -26,6 +26,14 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (void)stop;
 
+/* For hosts that run the game another way (MeleePadNativeHost): records the
+ * session's paths so Online Play, which always boots the translated module,
+ * can start from this host. */
+- (void)rememberGameRoot:(NSString *)gameRoot
+           discImagePath:(NSString *)discImagePath
+              modulePath:(NSString *)modulePath
+           userDirectory:(NSString *)userDirectory;
+
 /* Stops solo play and creates the platform-neutral direct-IP session. All
  * callbacks arrive on the main queue. The match callback fires only after
  * synchronized boot data is installed and the netplay runtime has started. */
@@ -108,6 +116,10 @@ NS_ASSUME_NONNULL_BEGIN
 
 /* Internal (EFB) render resolution, e.g. "640x528". */
 - (NSString *)efbResolution;
+
+/* What the host is doing before its first frame, for the boot label; nil when
+ * there is nothing more specific than waiting for that frame. */
+- (nullable NSString *)startupStatus;
 
 /* Bounded, privacy-safe runtime and graphics state for a user-generated
  * diagnostic report. */

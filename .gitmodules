@@ -1,3 +1,6 @@
 [submodule "ref/ModernGekko"]
 	path = ref/ModernGekko
 	url = https://github.com/chrissotraidis/ModernGekko.git
+[submodule "ref/melee-pc"]
+	path = ref/melee-pc
+	url = https://github.com/chrissotraidis/melee-pc.git

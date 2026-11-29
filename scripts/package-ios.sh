@@ -15,12 +15,13 @@ trap 'rm -rf "$work"' EXIT
 ditto -x -k "$PUBLISHED" "$work"
 app="$work/Payload/MeleePad.app"
 [[ -f "$app/Info.plist" ]] || { echo "the published IPA has no MeleePad.app" >&2; exit 1; }
-if find "$app" -maxdepth 1 -name '*recomp*.dylib' | grep -q .; then
+if find "$app" -maxdepth 1 \( -name '*recomp*.dylib' -o -name '*native*.dylib' \) | grep -q .; then
   echo "the published app already contains a game module" >&2; exit 1
 fi
 
 python3 "$ROOT/scripts/stage-ios-modules.py" --platform device "$app"
-find "$app" -maxdepth 1 -name '*recomp*.dylib' -exec codesign --remove-signature {} \; 2>/dev/null || true
+find "$app" -maxdepth 1 \( -name '*recomp*.dylib' -o -name '*native*.dylib' \) \
+  -exec codesign --remove-signature {} \; 2>/dev/null || true
 
 mkdir -p "$(dirname "$OUTPUT")"
 [[ "$OUTPUT" = /* ]] || OUTPUT="$PWD/$OUTPUT"

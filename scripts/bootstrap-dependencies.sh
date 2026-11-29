@@ -26,6 +26,8 @@ fi
 
 git -C "$root" submodule sync --recursive
 git -C "$root" submodule update --init --no-recommend-shallow -- ref/ModernGekko
+# The native v1.02 engine (scripts/build-native-engine.sh).
+git -C "$root" submodule update --init --no-recommend-shallow -- ref/melee-pc
 git -C "$runtime" submodule update --init --no-recommend-shallow -- vendor/dolphin
 git -C "$runtime/vendor/dolphin" submodule update --init --no-recommend-shallow -- DolRecomp Externals/enet/enet Externals/fmt/fmt SlippiAdapter/rust
 if [[ "$sources_only" == false ]]; then
