@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "selectedTrack": "meleepad-maintained-forks",
   "repositories": {
+    "meleePc": {
+      "url": "https://github.com/chrissotraidis/melee-pc.git",
+      "revision": "502f64373666ac2cb18c796a3ce65305dd8409d3",
+      "upstreamRevision": "0fb0af3304d3469308b5574369a6ec86f145632f",
+      "upstreamUrl": "https://github.com/999sian/melee-pc.git"
+    },
     "enet": {
       "url": "https://github.com/chrissotraidis/enet.git",
       "revision": "c8827b136c5681d0b12d30a0746492527d7cfced",

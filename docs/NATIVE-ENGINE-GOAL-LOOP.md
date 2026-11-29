@@ -1,6 +1,6 @@
 # Native engine goal loop
 
-Status: written, not started
+Status: active (started 2026-11-30)
 Written: 2026-11-29, revised the same day after a second review
 Base: `main` at `54e0c4f` (version 0.3.1, build 37)
 Owner decision: on 2026-11-29 the owner asked for melee-pc's native engine
@@ -397,3 +397,26 @@ input used for automation gets a native equivalent.
   `com.chrissotraidis.meleepc-eval` on the iPhone, each holding a copy of the
   Rev 2 image. Scratch work, including the iOS build and the parity run, is in
   `/Users/chrissotraidis/.codex/visualizations/2026/11/29/01a22729-8d98-71e1-b236-d2085870b08d/work`.
+- 2026-11-30: goal started. Owner decisions taken for NE0, since the owner
+  asked for no stops: Windows-host builds keep the translated module (no
+  native engine there yet); players see "Preparing graphics (N left)…" in the
+  existing boot label while first-launch pipelines compile; native becomes the
+  v1.02 default as soon as the engine ships in the app.
+- Engine fork: `chrissotraidis/melee-pc` branch `meleepad` = 999sian `0fb0af3`
+  + the 10 parity commits (authorship kept) + `c65c4fa` (embeddable engine
+  library, Aurora embedded mode, reboot) + `502f643` (iOS build without SDL
+  video/controllers, Mac-hosted GCC route).
+- NE2/NE3 on macOS: `tools/engine_host_test.m` renders into an offscreen
+  `CAMetalLayer` and boots the library three times in one process. Replay
+  `b01` played exact (frames -123..1860) on all three boots. The first
+  reboot attempt failed an audio assertion because rollback-excluded game
+  files (axdriver, synth, card, video, devcom...) kept old state; they now
+  live in `__melee_xdata`/`__melee_xbss` and reboot restores them.
+- iOS engine library: 25 MB arm64 dylib, 15 exported symbols, no Objective-C
+  class shared with MeleePad's binary (one SDL class renamed, the rest
+  removed by building SDL without video, render drivers or joystick).
+- MeleePad: `MeleePadNativeHost` subclasses `MeleePadCoreHost`; the view
+  controller picks it for v1.02 when the app carries the engine and the
+  retained disc image exists. Online Play and Slippi keep the translated
+  module (NE8/NE9 fallbacks). The native host shares Dolphin's memory card:
+  `User-r2/GC/USA/Card A`.
