@@ -1,6 +1,7 @@
 #import "MeleePadGameViewController.h"
 
 #import "MeleePadCoreHost.h"
+#import "MeleePadNativeHost.h"
 #import "MeleePadControllerMapping.h"
 #import "MeleePadControllerSlots.h"
 #import "MeleePadDiagnostics.h"
@@ -797,8 +798,9 @@ static NSUInteger MeleePadRegularFileCount(NSString *directory) {
     } else if (_coreHost != nil && !_bootStatusLabel.hidden &&
                _bootActivityIndicator.isAnimating) {
         _performanceLogSeconds = 0;
-        _bootStatusLabel.text = @"Waiting for first frame…";
-        _bootStatusLabel.accessibilityLabel = @"Waiting for first frame";
+        NSString *startup = [_coreHost startupStatus];
+        _bootStatusLabel.text = startup ?: @"Waiting for first frame…";
+        _bootStatusLabel.accessibilityLabel = startup ?: @"Waiting for first frame";
     }
 
     if (![MeleePadSettings sharedSettings].showFPSCounter) {
@@ -967,7 +969,10 @@ static NSUInteger MeleePadRegularFileCount(NSString *directory) {
         [weakSelf publishInputSoon];
     };
     bridge.portInputHandler = ^(NSInteger port, MeleePadInputState state) {
-        [MeleePadCoreHost publishInput:state port:port];
+        if (MeleePadNativeHost.isSessionActive)
+            [MeleePadNativeHost publishInput:state port:port];
+        else
+            [MeleePadCoreHost publishInput:state port:port];
     };
     bridge.portConnectionHandler = ^(NSInteger port, BOOL connected) {
         MeleePadGameViewController *strongSelf = weakSelf;
@@ -1238,6 +1243,10 @@ static NSUInteger MeleePadRegularFileCount(NSString *directory) {
     if (revision < 0 || revision != [MeleePadSettings sharedSettings].gameRevision ||
         (slippi && revision != 2))
         return NO;
+    // v1.02 Original Melee runs on the native engine when this build has it.
+    if (!slippi && [MeleePadNativeHost canRunRevision:revision
+                                       discImagePath:[self availableDiscImagePathForRevision:revision]])
+        return YES;
     NSString *configPath = [NSBundle.mainBundle pathForResource:@"dev-config" ofType:@"plist"];
     NSDictionary *config = configPath ? [NSDictionary dictionaryWithContentsOfFile:configPath] : @{};
     NSString *modulePath = [self modulePathFromConfiguration:config forSlippi:slippi];
@@ -1740,13 +1749,16 @@ static NSUInteger MeleePadRegularFileCount(NSString *directory) {
     BOOL slippiModule = _slippiRequested;
     NSString *modulePath = [self modulePathFromConfiguration:config
                                                     forSlippi:slippiModule];
-    if (modulePath.length == 0 || ![fileManager fileExistsAtPath:modulePath]) {
+    const BOOL nativeEngine = !slippiModule &&
+        [MeleePadNativeHost canRunRevision:actualRevision
+                             discImagePath:[self availableDiscImagePathForRevision:actualRevision]];
+    if (!nativeEngine && (modulePath.length == 0 || ![fileManager fileExistsAtPath:modulePath])) {
         [self showGameDataSetupState];
         NSString *moduleKind = slippiModule ? @"native Slippi module" : @"matching game module";
         _homeStatusLabel.text = [NSString stringWithFormat:@"%@ is installed. This build still needs its %@ before it can play.", MeleePadRevisionLabel(actualRevision), moduleKind];
         return;
     }
-    if (actualRevision == 2) {
+    if (actualRevision == 2 && !nativeEngine) {
         NSString *identity = [NSString stringWithContentsOfFile:[modulePath stringByAppendingString:@".dol-sha256"] encoding:NSUTF8StringEncoding error:nil];
         identity = [identity stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
         if (![identity isEqualToString:MeleePadRevision(actualRevision)[@"dol_sha256"]]) {
@@ -1754,7 +1766,7 @@ static NSUInteger MeleePadRegularFileCount(NSString *directory) {
             return;
         }
     }
-    if (gameRoot.length == 0 || modulePath.length == 0) {
+    if (gameRoot.length == 0 || (modulePath.length == 0 && !nativeEngine)) {
         MeleePadLog(@"boot skipped gameRoot=%d modulePath=%d",
                   gameRoot.length > 0, modulePath.length > 0);
         _bootStatusLabel.text = @"MeleePad could not find its local game data.";
@@ -1875,7 +1887,11 @@ static NSUInteger MeleePadRegularFileCount(NSString *directory) {
         return;
     }
 
-    _coreHost = [[MeleePadCoreHost alloc] initWithLayer:layer];
+    // v1.02 Original Melee: the native engine. v1.00 and the developer
+    // override keep the translated module; Online Play always does.
+    _coreHost = nativeEngine ? [[MeleePadNativeHost alloc] initWithLayer:layer]
+                             : [[MeleePadCoreHost alloc] initWithLayer:layer];
+    MeleePadLog(@"boot engine=%@", nativeEngine ? @"native" : @"translated");
     [self startInputConsumer];
     __weak MeleePadGameViewController *weakSelf = self;
     _bootStatusLabel.text = @"Starting game…";

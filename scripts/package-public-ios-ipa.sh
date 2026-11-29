@@ -22,7 +22,7 @@ mkdir -p "$OUTPUT_DIR"
 OUTPUT="$(cd "$OUTPUT_DIR" && pwd)/$(basename "$OUTPUT")"
 
 source_prohibited="$(find "$SOURCE_APP" -type f \( \
-    -name '*recomp*.dylib' -o -name '*.iso' -o -name '*.gcm' -o \
+    -name '*recomp*.dylib' -o -name '*native*.dylib' -o -name '*.iso' -o -name '*.gcm' -o \
     -name '*.ciso' -o -name '*.rvz' -o -name '*.gci' -o -name '*.sav' -o \
     -name 'embedded.mobileprovision' \) -print -quit)"
 if [[ -n "$source_prohibited" ]]; then
@@ -62,7 +62,7 @@ if codesign -d "$APP" >/dev/null 2>&1; then
   exit 1
 fi
 packaged_prohibited="$(find "$APP" -type f \( \
-    -name '*recomp*.dylib' -o -name '*.iso' -o -name '*.gcm' -o \
+    -name '*recomp*.dylib' -o -name '*native*.dylib' -o -name '*.iso' -o -name '*.gcm' -o \
     -name '*.ciso' -o -name '*.rvz' -o -name '*.gci' -o -name '*.sav' -o \
     -name '*.mobileprovision' -o -name '*.p12' -o -name '*.cer' -o \
     -name '*.key' \) -print -quit)"

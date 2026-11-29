@@ -13,7 +13,7 @@ def pins(root):
     repositories = lock['repositories']
     if repositories['recompCore']['revision'] != lock['vendorRevisions']['modernGekkoRecompCoreDolphin']:
         raise ValueError('RecompCore revision and vendor alias disagree')
-    return {
+    pinned = {
         'modernGekko': (root / 'ref/ModernGekko', repositories['modernGekko']['revision']),
         'recompCore': (root / 'ref/ModernGekko/vendor/dolphin',
                        lock['vendorRevisions']['modernGekkoRecompCoreDolphin']),
@@ -21,6 +21,10 @@ def pins(root):
         'dolRecomp': (root / 'ref/ModernGekko/vendor/dolphin/DolRecomp',
                       repositories['dolRecomp']['revision']),
     }
+    # The native engine (melee-pc, built from the decompilation).
+    if 'meleePc' in repositories:
+        pinned['meleePc'] = (root / 'ref/melee-pc', repositories['meleePc']['revision'])
+    return pinned
 
 
 def verify(root):
@@ -29,7 +33,8 @@ def verify(root):
     parents = {'modernGekko': (root, 'ref/ModernGekko'),
                'recompCore': (root / 'ref/ModernGekko', 'vendor/dolphin'),
                'dolRecomp': (root / 'ref/ModernGekko/vendor/dolphin', 'DolRecomp'),
-               'enet': (root / 'ref/ModernGekko/vendor/dolphin', 'Externals/enet/enet')}
+               'enet': (root / 'ref/ModernGekko/vendor/dolphin', 'Externals/enet/enet'),
+               'meleePc': (root, 'ref/melee-pc')}
     for name, (checkout, expected) in locked.items():
         parent, relative = parents[name]
         modules = parent / '.gitmodules'
@@ -67,7 +72,7 @@ def verify(root):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, default=Path(__file__).resolve().parents[1])
-    parser.add_argument('--revision', choices=['modernGekko', 'recompCore', 'dolRecomp', 'enet'])
+    parser.add_argument('--revision', choices=['modernGekko', 'recompCore', 'dolRecomp', 'enet', 'meleePc'])
     args = parser.parse_args()
     if args.revision:
         print(pins(args.root)[args.revision][1])
