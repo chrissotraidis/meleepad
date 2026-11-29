@@ -1,6 +1,8 @@
 # Native engine goal loop
 
-Status: active (started 2026-11-30)
+Status: native engine is the v1.02 Original Melee default from 0.4.0
+(2026-11-30). NE7's full matrix, NE8, NE9, NE10 and the iPhone half of NE11
+stay open. See the evidence ledger.
 Written: 2026-11-29, revised the same day after a second review
 Base: `main` at `54e0c4f` (version 0.3.1, build 37)
 Owner decision: on 2026-11-29 the owner asked for melee-pc's native engine
@@ -420,3 +422,42 @@ input used for automation gets a native equivalent.
   retained disc image exists. Online Play and Slippi keep the translated
   module (NE8/NE9 fallbacks). The native host shares Dolphin's memory card:
   `User-r2/GC/USA/Card A`.
+- Fork additions on 2026-11-30: upstream fixes from melee-pc PRs #147–153,
+  #157–160 and #168 (14 commits, authorship kept). Replay parity on the Mac
+  with them: 20 of 25 exact, the same five divergent recordings, tamper
+  controls at frames 200 and 500, and exact frames up from 130,516 to 136,309.
+- iPad Pro 12.9-inch (M2), iOS 27.2.1, test bundle
+  `com.chrissotraidis.meleepad-native` ("MeleePad Native", with its own copy of
+  the Rev 2 image), screenshots in `work/meleepad-native-test-1`:
+  - NE2: home screen unchanged; Play boots the native engine with the overlay,
+    touch controls and ••• button on top. First launch shows "Preparing
+    graphics (5392 left)…" for about two minutes, later launches reach the
+    intro in seconds.
+  - Title, main menu, VS and Classic character select, and Fox vs Mario on
+    Peach's Castle with scripted input: 60.0 FPS at about 35% app CPU,
+    resident about 2.2 GB, thermal nominal.
+  - NE3: Exit to Home then Play, repeated by `-meleepadExitPlayCycle`. The
+    engine stops in about 0.15 s and boots again each time, from the title
+    and from inside a VS match. The first run grew resident memory by about
+    1.5 GB per restart: files the game left open kept nod's disc handle and
+    the image's mmap alive. Fork `df5210e` closes them with the disc. After
+    it, five restarts held at 2.35 GB, and on the Mac four boots kept two disc
+    descriptors and a flat resident size. Replay parity unchanged (20/25,
+    136,309 frames), and b01 played exact on three boots in one process.
+  - NE6: render scale 2 (framebuffer 1168x960 once fork `6a2b1b1` reported
+    the embedded surface size), widescreen, the FPS counter, and Unlock All
+    (full 25-character Classic roster, with the game's own unlock notices)
+    all apply. Background to Settings and back resumes at 60 FPS. The card
+    file is `GC/USA/Card A/01-GALE-SuperSmashBros0110290334.gci`, the
+    Dolphin GCI name. Unlock All is a live setting on this engine: turned off
+    again, the roster returns to the base 14. The translated module's Gecko
+    code instead edits the in-memory save.
+  - A launch-time race left one session waiting forever in Aurora's paused
+    event wait, because the host left the background without an SDL event.
+    Fork `89fbb4e` wakes the embedded wait every 50 ms.
+  - NE8 fallback: hosting Online Play from a native session (Simulator-only
+    automation enabled in a local build) stops the engine in 2.7 s and
+    creates the translated module's host session. With the engine forced to
+    the translated module, the same automated request was still waiting after
+    75 s. No second device joined, so a full online match on this build is
+    unverified.
