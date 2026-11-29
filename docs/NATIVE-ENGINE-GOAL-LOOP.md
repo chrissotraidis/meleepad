@@ -1,0 +1,399 @@
+# Native engine goal loop
+
+Status: written, not started
+Written: 2026-11-29, revised the same day after a second review
+Base: `main` at `54e0c4f` (version 0.3.1, build 37)
+Owner decision: on 2026-11-29 the owner asked for melee-pc's native engine
+inside MeleePad with every existing feature, the same UI and the same menus.
+That request is the explicit exception to the owner's "Only my own games" rule
+for this project. It covers the engine only. MeleePad stays the product.
+
+## Goal
+
+Run Super Smash Bros. Melee in MeleePad on a native engine built from the
+completed decompilation, starting from
+[999sian/melee-pc](https://github.com/999sian/melee-pc). A player must not be
+able to tell that anything changed except speed: the same home screen, Home
+Settings, More menu, touch controls and auto-hide, NSO and standard
+controllers on all four ports, settings, import, version switching, saves,
+Online Play, Slippi, diagnostics, PadMint install path and macOS app.
+
+## Definition of done
+
+One unchanged candidate must pass every gate on physical hardware. That earns
+**"native engine, feature parity"** and a release candidate.
+
+1. Every row of the NE0 inventory behaves as on 0.3.1, and screenshots match
+   the NE0 reference set apart from frame-rate-dependent content.
+2. v1.02 Original Melee runs on the native engine. v1.00 and any path that has
+   not passed its native gate keep the current engine. The app chooses
+   automatically and shows no engine choice.
+3. Every game mode and the full character/stage matrix complete with zero
+   crashes, and the replay parity suite does not regress (NE7).
+4. Existing v1.02 saves carry over and 0.3.1 can still read them.
+5. Two-player Private Room and Direct IP work between two physical devices.
+   This is the online scope 0.3.1 has verified. Four-player rooms stay a
+   separate goal for both engines.
+6. Slippi works at least as well as on 0.3.1. It moves to the native engine
+   only after NE9 passes.
+7. NE11's sustained performance targets pass on the iPhone 14 and the iPad.
+8. The public IPA stays module-free. PadMint builds the engine on the
+   player's machine, as it builds the game module today.
+
+## Evidence so far
+
+### Device performance
+
+All runs used the four-CPU debug match (Link, Mario, Fox, Donkey Kong) through
+`MELEE_BOOT_SCENE=vs MELEE_DEBUG_VS=cpu4`, the owner's verified Rev 2 image and
+the device's native resolution.
+
+| Device | Binary | Stage | Result |
+|---|---|---|---|
+| iPad Pro 12.9-inch (M2), iOS 27.2.1 | Built from source on the owner's Mac | Big Blue | 7,200 frames. After a 216.6 ms load stall in the first second, 118 one-second samples at 59.9–60.1 FPS (mean 59.99), worst frame 19.1 ms, zero frames over 20 ms. Clean exit. |
+| iPhone 14 (A15), iOS 27.2.1 | melee-pc v0.4.2 release, re-signed | Big Blue, Battlefield | 59.9–60.0 FPS for 1–4 seconds per run, worst frame 17.3–26.0 ms. Rendering then stopped ("Surface present failed") and the last run ended with signal 9. Cause not established. |
+| Comparison | MeleePad build 18 | Big Blue, four players | 31–35 FPS on the iPhone 14 |
+
+First launch compiled 5,300–6,100 pipelines in 4.5–5.5 minutes. Later launches
+reached the match in about 5 seconds.
+
+### Simulation parity with the original game
+
+[alexscott2718-gif/melee-pc-parity](https://github.com/alexscott2718-gif/melee-pc-parity)
+adds 10 commits to melee-pc `0fb0af3`: a Slippi replay player
+(`MELEE_SLP_PLAY`), the game's own trig functions, the console's fused
+multiply-adds (the FMA macros from open decomp PR
+[#3691](https://github.com/doldecomp/melee/pull/3691)), Gekko-rounded
+matrix routines and UCF 0.84. Its suite plays 25 real tournament recordings
+plus two tampered controls and compares every fighter's action, position,
+facing and percent on every frame, bit for bit.
+
+The suite was run on the owner's Apple Silicon Mac at fork commit `1deaddc`
+(headless renderer, macOS build with Homebrew GCC 16):
+
+| Result | Linux (fork's published table) | Apple Silicon (this review) |
+|---|---|---|
+| Recordings exact on every frame | 20 of 25 | 20 of 25 |
+| Exact frames | 130,516 of 156,569 | 130,516 of 156,569 |
+| Divergent recordings | b08 f4069, b13 f4157, b16 f2085, m9 f5369 (y, by about 5e-8), s01 f1261 (Samus action) | Identical |
+| Tamper controls | Diverge at frames 200 and 500 | Identical |
+
+Running the 27 recordings takes about 10 minutes on the Mac. That makes the
+suite the regression oracle for every engine change in this loop.
+
+### Building for iOS on a Mac
+
+Upstream builds iOS only on Linux. A full build at melee-pc `0fb0af3` succeeded
+on the owner's Mac (Xcode 27.2, iPhoneOS 27.2 SDK, Homebrew GCC 16.1, rustup
+stable with `aarch64-apple-ios`, CMake 4.4, Ninja): 1,890 build steps in about
+five minutes. That binary produced the iPad row above. Two changes were needed:
+
+- The decomp's C needs GCC's `scalar_storage_order`. A launcher runs Darwin
+  `gcc-16 -S -isysroot <iPhoneOS SDK>`, deletes the `.build_version macos` line
+  and assembles with `clang --target=arm64-apple-ios14.0`. Darwin GCC already
+  follows Apple's arm64 ABI.
+- `PKG_CONFIG_LIBDIR=/var/empty` keeps Homebrew's macOS libpng out of the link.
+  Configure with `-DCMAKE_SYSTEM_NAME=iOS -DRust_CARGO_TARGET=aarch64-apple-ios`.
+
+### Memory
+
+On macOS, replaying a 10,107-frame recording through the headless renderer
+peaked at a 671 MB memory footprint, including a 286 MB archive prewarm.
+Resident size read 2.3 GB because the disc image is memory-mapped read-only
+(`dvd.cpp`), and those clean file pages do not count toward iOS's per-app limit.
+Device numbers with the Metal renderer are still missing.
+
+## Architecture
+
+### Engine boundary
+
+On `main`, only `MeleePadCoreHost.mm` and `MeleePadSlippiHost.mm` call the
+current engine. Every screen goes through those hosts. Extract the interface in
+`MeleePadCoreHost.h` (start/stop/restart, pause/resume, `publishInput:` and
+`publishInput:port:`, `setControllerConnected:port:`, render scale, aspect,
+C-stick orientation, FPS/speed/VPS, gameplay-scene flag, diagnostics and the
+netplay calls) into an engine protocol. The current host conforms unchanged.
+A native host implements the same protocol.
+
+### Engine selection
+
+- v1.02 Original Melee: native, once NE7 passes.
+- v1.00: current engine. The decompilation targets v1.02 only.
+- Slippi: current engine until NE9 passes.
+- A hidden developer setting forces either engine for A/B tests. Native stays
+  opt-in until its gates pass, as the repository's experiment rule requires.
+
+### Source and provenance
+
+The repository's rules (`AGENTS.md`, `CONTRIBUTING.md`, `docs/DEPENDENCIES.md`)
+put runtime changes in maintained forks consumed as pinned submodules.
+
+- Create `chrissotraidis/melee-pc` from 999sian/melee-pc at `0fb0af3`. Bring in
+  the parity commits by cherry-pick, keeping authorship and history.
+- Add it as submodule `ref/melee-pc` and record it in
+  `config/dependencies.lock.json` with its upstream revision. Pin Aurora's
+  Dawn and SDL inputs by full commit and hash.
+- Every engine change (embedded mode, restart, iOS fixes) is a reviewed commit
+  in the fork. No bootstrap patch stack.
+- MeleePad's GPL-3.0 license is compatible with melee-pc's GPL-3.0-or-later
+  port code and Aurora's MIT code. The decomp folders (`src/melee/`,
+  `src/sysdolphin/`) carry no license grant, as upstream states. Keep that text,
+  `THIRD-PARTY-NOTICES.md` and `CREDITS.md` accurate.
+
+### Embedded mode
+
+Aurora currently creates its own fullscreen SDL window on iOS
+(`extern/aurora/lib/window.cpp`) and runs its loop on the main thread.
+MeleePad needs the opposite: MeleePad's view, MeleePad's main thread and a
+background game thread. The fork adds an embedded mode:
+
+- `AuroraConfig` takes MeleePad's `CAMetalLayer`. Dawn already accepts any
+  Metal layer (`lib/dawn/MetalBinding.mm`). Window size, presentability and
+  lifecycle come from MeleePad instead of SDL events.
+- The engine's SDL is built without video and joystick support. MeleePad's
+  0.3.1 binary already exports 20 SDL Objective-C classes with the same names
+  as classes in melee-pc's build (`SDLUIKitDelegate`, `SDL_uikitviewcontroller`,
+  `SDL3_RumbleMotor` and others). Objective-C class names are global to the
+  process, so they must not appear twice.
+- Most of the engine's SDL use is utilities (timers, mutexes, file I/O,
+  threads). Window, mouse and controller calls are concentrated in
+  `window.cpp`, the launcher, RmlUi, ImGui and `gamepad.cpp`.
+- Input arrives through Aurora's existing `PADSetVirtualStatus` for each port.
+- Audio stays on SDL's audio stream. Its audio-session category is set to match
+  MeleePad's `AVAudioSession` handling.
+- The engine is a dylib that exports only its C API, so its bundled C and C++
+  dependencies (zlib, zstd, libpng, fmt, ImGui) cannot collide with the current
+  engine's copies.
+- melee-pc's RmlUi launcher, F1 overlay, update checker and touch regions are
+  compiled out.
+
+### Restart without relaunching
+
+MeleePad stops and restarts the engine for Exit to Home, version switching,
+import and the Slippi handoff. melee-pc currently ends with `exit()` from
+`VIWaitForRetrace` (`src/pc/vi.c`), and `melee_main()` never returns.
+
+- Return from `VIWaitForRetrace` to a MeleePad-owned entry point. Only C frames
+  sit between that point and `melee_main()`.
+- Keep Aurora, Dawn and their long-lived threads (pipeline compilers, render
+  worker, DVD, ARQ, input polling) alive across sessions.
+- Before each boot, restore the game's `__melee_data` and zero `__melee_bss`
+  (`src/pc/melee_state.h`, already used for rollback). Zero MEM1 and ARAM,
+  rebuild the arena and heaps, clear alarms, silence AX voices, drain pending
+  DVD/ARQ requests and reset the `src/pc` statics (retrace counter, replay
+  state, netplay).
+- Aurora's boot calls are mostly restart-safe. `VIInit` and `DVDInit` do
+  nothing, `CARDInit` and `ARQInit` keep their state and threads, and `GXInit`
+  resets GX. `OSInit` returns early after its first call, so the reset path must
+  rebuild the arena itself.
+- Test: play one recording twice in the same process. Both runs must be exact.
+
+### PadMint and players' machines
+
+`padmint.json` builds MeleePad on macOS hosts and, experimentally, on Windows
+hosts.
+
+- **macOS hosts:** add `brew install gcc` to `before_build` and a native-engine
+  build stage. Pin the Dawn prebuilt by release tag and hash.
+- **Windows hosts:** PadMint compiles the iOS module there with LLVM, and no GCC
+  for Darwin exists on Windows. Two options, chosen in NE0:
+  1. Keep the current engine for Windows-host builds until a native route
+     exists.
+  2. Use melee-pc's Clang route. The browser build lowers
+     `scalar_storage_order` with a LibTooling pass (`tools/browser/disc_lower.cpp`)
+     that is checked against real GCC (`test_disc_lower.py`). The same pass
+     would let Xcode's Clang or PadMint's LLVM compile the game with no GCC at
+     all.
+- Releases built through PadMint run `scripts/player-check.sh` from PadMint's
+  current `main` before tagging and after publishing. Every artifact passes
+  `~/.codex/release-gate/release_gate.py`.
+
+## Risk register
+
+| Risk | Evidence | Unblock | Fallback |
+|---|---|---|---|
+| Aurora cannot render into MeleePad's view | Window creation is in one file. Dawn accepts any `CAMetalLayer`. | Embedded mode (NE2) | Reparent SDL's window view into MeleePad's view hierarchy |
+| Restart leaves stale state | Game globals are in two sections. Most boot calls are restart-safe. | Reset routine, tested with the replay suite (NE3) | Keep the engine paused in the background during Slippi sessions and return to the title scene for Exit to Home |
+| Duplicate SDL Objective-C classes | 20 shared class names measured | SDL without video and joystick (NE2) | Prefix the engine SDL's class names at compile time |
+| Online Play mismatch | melee-pc netplay holds one peer (`net.peer`). 0.3.1 has verified two players. | Map the two-player calls (NE8) | Keep Online Play on the current engine |
+| Slippi crossplay | 20 of 25 recordings exact, identical on Linux and Apple ARM | Fix the five divergences, port Slippi's online code (NE9) | Slippi keeps the current engine |
+| Windows-host builds | No Darwin GCC on Windows | Clang lowering route | Current engine on Windows-host builds |
+| Simulator builds | No prebuilt Simulator Dawn | Build Dawn from source | Simulator keeps the current engine |
+| First launch takes about 5 minutes | 5,300–6,100 pipelines on device | Compile during import with MeleePad's progress UI | Start with stutter while pipelines finish |
+| Memory pressure or background kill | 671 MB footprint on macOS headless. iPhone signal 9 unexplained. | Measure on device, cap the archive cache, release it on backgrounding | Disable the prewarm on 6 GB devices |
+| Upstream goes quiet | No push since October 21, about 15 open fix PRs | The fork owns fixes. Review and cherry-pick upstream PRs one at a time. | None needed |
+
+## Boundaries
+
+- Follow the repository's `AGENTS.md` and `CONTRIBUTING.md`. Work on branch
+  `codex/native-engine` in a worktree under `/Users/chrissotraidis/.codex/worktrees`.
+  `main` changes go through pull requests with `source-checks` and `ios-build`
+  passing.
+- Preserve 0.3.1 installs, saves, settings, ISOs and signing identity. Device
+  test builds use a separate bundle identifier until promotion. Back up saves
+  before any migration test.
+- Use the physical iPhone only when the owner makes it available. The iPad may
+  be used for installs and runs, which take over its screen.
+- No Simulator result closes a physical-device gate.
+- Review each upstream fix before applying it. Do not merge open upstream PRs
+  wholesale.
+- Send no messages to upstream maintainers, Slippi or other players.
+
+## Iteration loop
+
+For each gate, in order:
+
+1. Write the smallest check that fails on the current candidate.
+2. Make the narrowest change that should pass it, as a commit in the fork or in
+   MeleePad.
+3. Run the focused check, the replay parity suite and
+   `scripts/check-repository.sh`. The suite must stay at 20 or more exact
+   recordings and 130,516 or more exact frames.
+4. Exercise the affected screens in a fresh device build and compare them with
+   the NE0 screenshots.
+5. Test failure, cancellation, backgrounding and relaunch for the same flow.
+6. Record the evidence in the ledger. Advance only when the unchanged candidate
+   passes. If a change breaks an earlier gate, revert it and split it.
+
+Switch to the gate's fallback if it fails three iterations in a row without
+new evidence, and record why. Pause and ask the owner only for the NE0
+decisions or a product decision outside this document.
+
+## Gates
+
+### NE0 — inventory, reference and decisions
+
+- List every screen, menu item, setting, alert and flow in `main`'s iOS and
+  macOS apps (`MeleePadGameViewController`, `MeleePadGameOverlay`,
+  `MeleePadOnlinePlayViewController`, `MeleePadSettings`, `MeleePadSlippiHost`,
+  `MeleePadNSOGCBridge`, `MeleePadTouchControlsVisibility`, the macOS launcher),
+  with a test method for each.
+- Capture reference screenshots on 0.3.1 at iPad and iPhone sizes.
+- Owner decisions: the Windows-host route, whether players see a one-time
+  graphics preparation step during import, and when native becomes the default
+  for v1.02.
+
+### NE1 — fork, submodule and reproducible build
+
+- Create the fork, add the submodule and lock entry, and update
+  `docs/DEPENDENCIES.md`.
+- `scripts/build-native-engine.sh` builds the engine for iPhoneOS and macOS from
+  a fresh bootstrap using the Mac recipe. The Simulator build compiles Dawn from
+  source.
+- Two clean builds of the same inputs give the same module hash, or every
+  difference is explained.
+- The public packager rejects the native module. The repository check and CI
+  cover it.
+- The replay parity suite runs from a MeleePad script.
+
+### NE2 — embedded mode
+
+- The engine renders into MeleePad's game view on a background thread, with
+  the overlay and touch controls on top.
+- `nm` shows no Objective-C class or exported C symbol shared with the current
+  engine.
+- Exit: the native engine boots to Melee's title screen inside the unchanged
+  MeleePad UI on the iPad.
+
+### NE3 — restart
+
+- Start, stop, pause, resume and restart work 20 times in a row without leaking
+  memory, threads or the Dawn device.
+- The same recording played twice in one process is exact both times.
+
+### NE4 — engine protocol and selection
+
+- Extract the protocol, make the current host conform, add the native host and
+  select the engine by revision and path.
+- Existing unit and source-contract tests pass unchanged against the current
+  host.
+
+### NE5 — input
+
+- All four ports: touch (floating stick, D-pad shown or hidden, auto-hide when
+  a controller connects), NSO GameCube and standard controllers, mapping,
+  combat-only right-stick smash attacks from native scene state, modern
+  C-stick, rumble and macOS keyboard.
+- Scene detection and the benchmark route read native game state instead of
+  GameCube addresses.
+- The input-sequence fixtures replay correctly. The owner checks touch feel.
+
+### NE6 — settings, saves, lifecycle, diagnostics and memory
+
+- Render scale, aspect modes, the FPS counter, Unlock All Characters & Stages,
+  version switching and import behave as on 0.3.1.
+- Fix melee-pc's iOS save-creation crash (upstream #161). Both engines use
+  Dolphin's GCI-folder card format (Aurora's `lib/card/`), so confirm that an
+  existing card loads natively and that 0.3.1 still reads it afterwards.
+- Background/foreground, audio interruptions and display changes recover.
+- Report a Problem returns the same fields, filled from the native engine.
+- Pipeline compilation happens behind MeleePad's progress UI and never during
+  the first match.
+- Measure the memory footprint on both devices during a four-player match and
+  after backgrounding. Cap the archive cache to fit.
+
+### NE7 — game coverage
+
+- Every mode: VS (including Special Melee, Stamina and Coin), Classic,
+  Adventure, All-Star, Training, Stadium (Target Test, Home-Run, Multi-Man),
+  Event Match, Trophies, Name Entry, opening and attract.
+- Every character on every legal stage in short automated matches.
+- Zero crashes. Reproduce the known upstream reports first (#162, #168, #169,
+  #175–#181), then fix them or show they are absent.
+- Visual comparison against the current engine for fixed scenes.
+
+### NE8 — Online Play
+
+- Implement the existing netplay calls (host, join, poll, ready, chat, start,
+  end) on melee-pc's netplay for two players. Private Room codes, Direct IP,
+  Public Games, chat and compatibility checks look and behave the same.
+- The compatibility fingerprint includes the engine, so mixed peers get the
+  existing incompatibility message instead of a desync.
+- Exit: full matches between two physical devices in both host directions.
+
+### NE9 — Slippi
+
+Slippi keeps the current engine throughout. It moves only when every step
+passes:
+
+1. **Parity.** All 25 recordings exact, including the four Battlefield
+   floor-junction cases and the Samus action change. Then add recordings with
+   other stages and characters, and run the suite on an iPad build.
+2. **Slippi's game code.** Slippi's online features are PowerPC assembly
+   patched into the game ([slippi-ssbm-asm](https://github.com/project-slippi/slippi-ssbm-asm):
+   66 online menu files, 43 online core, 15 online static, plus required
+   gameplay codes such as UCF and port priority). The native engine has
+   nothing to patch, so these become C in the fork, as the parity fork did for
+   UCF 0.84.
+3. **Transport.** Connect the native engine to the slippi-rust-extensions build
+   MeleePad already ships for iOS, and drive rollback with melee-pc's region
+   snapshots.
+4. **Crossplay.** Physical matches against a named official Slippi Dolphin
+   version, with replays compared by `scripts/compare-slippi-replays.py`.
+5. Move the Slippi pane to the native engine. Players see the same Slippi
+   screens either way.
+
+### NE10 — macOS
+
+The macOS launcher, runner, keyboard and controller profiles, settings, saves
+and netplay controls use the native engine with the same screens. The pipe
+input used for automation gets a native equivalent.
+
+### NE11 — performance, PadMint and release
+
+- iPhone 14 and iPad: a 10-minute four-player Big Blue match plus a heavy
+  single-player route, starting at nominal thermal state. Pass at 59.5 FPS
+  average or better, zero frames over 33 ms after load and no new audio
+  underruns. Record thermal state, p95/p99 frame time and memory.
+- PadMint builds the candidate from an empty folder. `player-check.sh` and
+  `release_gate.py` pass.
+- Owner hands-on acceptance on both devices, then the repository's release
+  process.
+
+## Evidence ledger
+
+- 2026-11-29: loop written and revised. Evidence above. Test apps installed:
+  `com.chrissotraidis.meleepc-macbuilt` on the iPad and
+  `com.chrissotraidis.meleepc-eval` on the iPhone, each holding a copy of the
+  Rev 2 image. Scratch work, including the iOS build and the parity run, is in
+  `/Users/chrissotraidis/.codex/visualizations/2026/11/29/01a22729-8d98-71e1-b236-d2085870b08d/work`.
