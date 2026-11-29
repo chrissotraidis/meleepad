@@ -96,8 +96,8 @@ See the [Preview 7 release notes](docs/releases/v0.1.0-preview.7.md) and
 
 ## How MeleePad works
 
-MeleePad does not depend on a completed source-code decompilation of Melee.
-Instead, it uses **static recompilation**: translating the original game's
+MeleePad's original runtime does not depend on a completed source-code
+decompilation of Melee. Instead, it uses **static recompilation**: translating the original game's
 compiled PowerPC instructions into code that can be compiled for a different
 processor before the app runs.
 
@@ -124,6 +124,20 @@ Dolphin-derived compatibility layer still models the GameCube hardware and
 services the game expects. This is therefore most accurately described as a
 **native static-recompilation compatibility port**, not a traditional
 source-code port and not a stock Dolphin frontend.
+
+### The native engine for v1.02
+
+From 0.4.0, a private iPhone or iPad build also carries a native engine for
+USA v1.02, built on your Mac from [melee-pc](https://github.com/999sian/melee-pc),
+the completed decompilation of Melee ported to Apple hardware. When the
+engine and the imported v1.02 disc image are both present, Original Melee runs
+on it. It holds 60 FPS on an iPad Pro (M2) where the translated module could
+not. The home screen, menus, touch controls, settings and memory card stay the
+same, and the memory card keeps Dolphin's format, so existing saves carry over.
+v1.00, Online Play, Slippi and the macOS app keep the static-recompilation
+runtime described above. The first launch compiles graphics pipelines for
+about two minutes and shows "Preparing graphics" while it does. Public
+releases contain no engine, as they contain no game module.
 
 The iPhone and iPad app imports a user-supplied game image from Files. The macOS
 app provides a native launcher, Metal rendering, keyboard and controller input,
@@ -481,11 +495,15 @@ Built with [ModernGekko](https://github.com/ExpansionPak/ModernGekko), by Hyperw
 ExpansionPak and contributors, and [DolRecomp](https://github.com/ExpansionPak/DolRecomp),
 on the [RecompCore](https://github.com/ExpansionPak/RecompCore) /
 [Dolphin](https://github.com/dolphin-emu/dolphin) runtime. The Apple integration
-builds on [SunPad](https://github.com/chrissotraidis/sunpad). MeleePad's contribution
+builds on [SunPad](https://github.com/chrissotraidis/sunpad). The native v1.02
+engine is [melee-pc](https://github.com/999sian/melee-pc) by 999sian and
+contributors, with Alex Scott's [replay parity work](https://github.com/alexscott2718-gif/melee-pc-parity).
+MeleePad's contribution
 is the Apple app, controls, integration, and game-specific fixes; the underlying
 compiler and runtime remain the work of their upstream authors.
 
-**Maintained dependency forks:** [ModernGekko](https://github.com/chrissotraidis/ModernGekko/tree/codex/meleepad-slippi-preview5),
+**Maintained dependency forks:** [melee-pc](https://github.com/chrissotraidis/melee-pc/tree/meleepad),
+[ModernGekko](https://github.com/chrissotraidis/ModernGekko/tree/codex/meleepad-slippi-preview5),
 [RecompCore](https://github.com/chrissotraidis/RecompCore/tree/codex/meleepad-slippi-preview5),
 [DolRecomp](https://github.com/chrissotraidis/DolRecomp/tree/codex/meleepad-integration-20260914), and
 [ENet](https://github.com/chrissotraidis/enet/tree/codex/meleepad-slippi-preview5).
