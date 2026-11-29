@@ -461,3 +461,34 @@ input used for automation gets a native equivalent.
     the translated module, the same automated request was still waiting after
     75 s. No second device joined, so a full online match on this build is
     unverified.
+- 2026-11-30, release candidate: PR #65 merged to `main` as `8b35684` after
+  source-checks, ios-build and both Windows module checks passed. PadMint's
+  backend (`python3 -m padmint build meleepad --target ios`, the player path,
+  including the new `native` stage) built the personal 0.4.0 (41) IPA from
+  `8b35684` and the owner's Rev 2 image in about seven minutes. It carries
+  `gGALE01r2_recomp.dylib`, `gGALE01r2_native.dylib` and
+  `NativeEngine/initial_pipeline_cache.db`. The public IPA from
+  `scripts/build-ios-app.sh` has no module or engine and passes
+  `release_gate.py`. Both IPAs and SHA-256 sums are in
+  `~/.codex/private/meleepad-0.4.0-native`. No public release was made.
+- Backup and install: the iPad's `com.meleepad.MeleePad` held 0.3.2 (40), the
+  unmerged TV build from PR #63. A whole-folder `devicectl copy` of its
+  container stalled after 2,995 files and wedged the iPad's file service for
+  about an hour (listings timed out for every container). Restarting the Mac's
+  CoreDevice services did not help. A userspace reboot of the iPad did, and
+  left it locked. The TV rollout's per-file backup
+  (`~/.codex/private/tv-rollout/device_stage.py`) then copied and verified
+  1,787 files (158 MB, SHA-256 in the manifest), skipping only the extracted
+  game data and disc image that also live on the Mac:
+  `~/.codex/private/ipad-backups-20261130/meleepad-0.3.2-40-verified`. The
+  memory card `User-r2/GC/USA/Card A/01-GALE-SuperSmashBros0110290334.gci`
+  (28 November) is in it. The stalled partial copy stays beside it in
+  `com.meleepad.MeleePad-0.3.2-40`. 0.4.0 (41) was signed with the same
+  profile and installed in place. The container listing afterwards matched
+  the backup except caches and logs. PR #63's TV changes are not in `main`,
+  so the in-place install replaced them on the iPad.
+- Open after install: launching 0.4.0 on the iPad needs it unlocked (the
+  userspace reboot locked it), so the first native boot of the installed app,
+  with the 28 November save, is not yet observed. The scratch test bundles
+  `com.chrissotraidis.meleepad-native` and `com.chrissotraidis.meleepc-macbuilt`
+  stay installed.
