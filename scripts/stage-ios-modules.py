@@ -11,12 +11,16 @@ import struct
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-SLIPPI_GAME_SETTINGS = ROOT / "ref/slippi-compatibility/upstream/Data/Sys/GameSettings/GALE01r2.ini"
-SLIPPI_BOOTLOADER = ROOT / "ref/slippi-compatibility/ios-direct-005/SlippiProbe.app/Sys/bootloader.gct"
-SLIPPI_GAME_FILES = ROOT / "ref/slippi-compatibility/ios-direct-005/SlippiProbe.app/Sys/GameFiles/GALE01"
+# scripts/fetch-slippi-data.py: Slippi's pinned public Sys files.
+SLIPPI_SYS = ROOT / "ref/slippi-data/Sys"
+SLIPPI_GAME_SETTINGS = SLIPPI_SYS / "GameSettings/GALE01r2.ini"
+SLIPPI_BOOTLOADER = SLIPPI_SYS / "bootloader.gct"
+SLIPPI_GAME_FILES = SLIPPI_SYS / "GameFiles/GALE01"
 # scripts/build-native-engine.sh: the v1.02 native engine and its pipeline seed.
 NATIVE_ENGINE = ROOT / "ref/melee-pc/build/ios-meleepad/NativeEngine"
 NATIVE_ENGINE_NAME = "gGALE01r2_native.dylib"
+# scripts/build-slippi-module.py: the Slippi v1.02 module.
+SLIPPI_MODULE = Path("/tmp/meleepad-module-ios-device-r2-slippi/gGALE01_recomp.dylib")
 REQUIRED_SLIPPI_CODES = (
     "$Required: General Codes",
     "$Required: Slippi Recording",
@@ -116,6 +120,8 @@ def main():
     args = parser.parse_args()
     if not (args.app / "Info.plist").is_file():
         parser.error("Expected a locally built iOS .app directory")
+    if args.slippi_module is None and args.platform == "device" and SLIPPI_MODULE.is_file():
+        args.slippi_module = SLIPPI_MODULE
     catalog = json.loads((ROOT / "apple/shared/MeleePadRevisions.json").read_text())
     staged = []
     for revision in catalog:

@@ -18,7 +18,9 @@
 #include "Core/Core.h"
 #include "Core/HW/GCPad.h"
 #include "Core/HW/GCPadEmu.h"
+#include "Core/HW/Memmap.h"
 #include "Core/HW/SI/SI_Device.h"
+#include "Core/System.h"
 #include "InputCommon/InputConfig.h"
 #include "Common/IniFile.h"
 #include "VideoCommon/VideoConfig.h"
@@ -47,6 +49,19 @@ extern "C" void meleepad_enet_disconnect_observed(const ENetPeer* peer,
 
 namespace {
 const char* BoolText(bool value) { return value ? "true" : "false"; }
+
+// MELEEPAD_SLIPPI_RAM_CAPTURE=<seconds>: once, that long after the runtime
+// starts, save main memory to <run>/slippi-ram.bin. By then Slippi's
+// bootloader has loaded its code set and the code handler has patched the
+// game, which is the input scripts/build-slippi-module.py compiles.
+bool SaveMemoryCapture(const std::filesystem::path& target) {
+  auto& memory = Core::System::GetInstance().GetMemory();
+  const u8* ram = memory.GetRAM();
+  if (ram == nullptr) return false;
+  std::ofstream output(target, std::ios::binary | std::ios::trunc);
+  output.write(reinterpret_cast<const char*>(ram), memory.GetRamSizeReal());
+  return static_cast<bool>(output);
+}
 
 const char* RuntimeErrorCodeText(moderngekko::RuntimeErrorCode code) {
   switch (code) {
@@ -441,10 +456,18 @@ int SlippiDirectMain(const char* game, const char* iso, const char* module,
         ? std::chrono::steady_clock::now() +
             std::chrono::seconds(SlippiDirectProbe::menu_probe ? 300 : 45)
         : std::chrono::steady_clock::time_point::max();
+    const char* capture_setting = std::getenv("MELEEPAD_SLIPPI_RAM_CAPTURE");
+    const auto capture_after = std::chrono::seconds(capture_setting ? std::atoi(capture_setting) : 0);
+    bool capture_pending = capture_after.count() > 0;
     while (!finished && !SlippiDirectProbe::stop && std::chrono::steady_clock::now()<deadline &&
            memory_errors==0 && graphics_errors==0) {
       std::this_thread::sleep_for(std::chrono::milliseconds(100));
       const auto now = std::chrono::steady_clock::now();
+      if (capture_pending && now - performance_start >= capture_after) {
+        capture_pending = false;
+        std::fprintf(stderr, "[MeleePad] Slippi RAM capture saved=%s\n",
+                     BoolText(SaveMemoryCapture(run_root / "slippi-ram.bin")));
+      }
       if (now >= next_network_sample && !finished) {
         slippi_network_diagnostics.WriteRow(network,
             std::chrono::duration<double>(now - performance_start).count(), Common::Timer::NowUs());

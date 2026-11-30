@@ -83,6 +83,16 @@
           ]
         },
         {
+          "stage": "slippi-module",
+          "command": [
+            "python3",
+            "{repo}/scripts/build-slippi-module.py"
+          ],
+          "on": [
+            "macos"
+          ]
+        },
+        {
           "stage": "package",
           "command": [
             "{repo}/scripts/package-ios.sh",
