@@ -492,3 +492,10 @@ input used for automation gets a native equivalent.
   with the 28 November save, is not yet observed. The scratch test bundles
   `com.chrissotraidis.meleepad-native` and `com.chrissotraidis.meleepc-macbuilt`
   stay installed.
+- Launch check on the installed 0.4.0 (41), 30 November after the owner
+  unlocked the iPad: the home screen shows build 41 and "Melee v1.02 · Game
+  data ready". Play boots the native engine, first launch shows "Preparing
+  graphics (5298 left)…" and reaches the intro in under two minutes with no
+  memory card prompt, reading the existing 28 November save. It runs at
+  59.7 FPS at the owner's render scale 2 (framebuffer 1168x960), about 28% app
+  CPU and 2.1–2.2 GB resident.
