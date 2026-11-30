@@ -13,11 +13,13 @@ class SDKPrerequisiteTests(unittest.TestCase):
 
     def test_mac_ios_route_is_the_released_one(self):
         # Macs keep the device-tested route; only Windows uses the portable module.
-        # Macs also build the native v1.02 engine (scripts/build-native-engine.sh).
+        # Macs also build the native v1.02 engine (scripts/build-native-engine.sh)
+        # and the Slippi module (scripts/build-slippi-module.py).
         ios = self.recipe['targets']['ios']
         mac = [step for step in ios['steps'] if step.get('on') == ['macos']]
         self.assertEqual([step['stage'] for step in mac],
-                         ['dependencies', 'prepare', 'slippi', 'translate', 'native', 'package'])
+                         ['dependencies', 'prepare', 'slippi', 'translate', 'native',
+                          'slippi-module', 'package'])
         players = {tool['name'] for tool in self.recipe['requirements']['tools']
                    if tool.get('player') and tool.get('hosts') == ['macos-arm64']}
         self.assertTrue({'xcodebuild', 'xcrun', 'rustup', 'gcc-16'} <= players)
