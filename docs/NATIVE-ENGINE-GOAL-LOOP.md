@@ -499,3 +499,31 @@ input used for automation gets a native equivalent.
   memory card prompt, reading the existing 28 November save. It runs at
   59.7 FPS at the owner's render scale 2 (framebuffer 1168x960), about 28% app
   CPU and 2.1–2.2 GB resident.
+- 30 November, release preparation. Stress run on the iPad (test bundle,
+  render scale 2, `MELEE_BOOT_SCENE=vs MELEE_DEBUG_VS=cpu4
+  MELEE_DEBUG_VS_STAGE=24 MELEE_FPS=1`): 635 seconds of a four-CPU match on
+  Big Blue at an average 60.00 FPS (lowest second 59.9), worst frame 19.0 ms,
+  no frame over 20 ms or 33 ms. The only stall was one 254 ms frame during the
+  initial load, before the match. 1.4–1.6 GB resident, about 35% app CPU,
+  thermal nominal throughout. This meets NE11's iPad target.
+- Ending that run's `devicectl --console` sent SIGINT, which SDL's signal
+  handler turned into a quit. The session ended and the app kept its last
+  frame, so it looked frozen. Fork `1cfa3cc` sets
+  `SDL_HINT_NO_SIGNAL_HANDLERS` in the embedded engine, and PR #68 returns to
+  Home with "The game stopped unexpectedly. Press Play to start it again."
+  whenever a session ends without a stop request. Checked on the iPad with
+  `MELEE_EXIT_AFTER_FRAMES`, and Exit to Home and Play show no message.
+- Slippi: no MeleePad player build has carried a Slippi module. The 0.3.2 (40)
+  build logs staged only the v1.00 and v1.02 game modules, and the PadMint
+  recipe never passes `--slippi-module`. The private inputs the Slippi module
+  pipeline needs (`ref/slippi-compatibility`) are no longer on the owner's
+  Mac, so 0.4.0 shows the same "Matching native Slippi module missing" card.
+- Release candidate 0.4.0 (42) from `main` `12bdc7e`: the public IPA,
+  recipe and `SHA256SUMS` pass PadMint's content audit and the release gate.
+  PadMint's player check passed with that checkout and IPA (PadMint `main`
+  `e5d540d`, Apple's Python 3.9.6, empty PadMint folder, 1,891 seconds,
+  including the `native` stage). Its personal IPA was installed in place on
+  the iPad after a new verified backup
+  (`~/.codex/private/ipad-backups-20261130/meleepad-0.4.0-41-verified`, 1,795
+  files). Home shows build 42, and Play reaches the intro at 60 FPS without
+  preparing graphics again.
