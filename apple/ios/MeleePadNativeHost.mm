@@ -90,6 +90,7 @@ NSThread *gEngineThread;
 NSCondition *gEngineCondition;
 dispatch_block_t gPendingSession;
 std::atomic<bool> gSessionActive{false};
+std::atomic<bool> gStopRequested{false};
 MeleeEnginePad gPads[4];
 std::atomic<bool> gModernCStickHorizontal{false};
 
@@ -362,6 +363,7 @@ InputScript gInputScript;
     StartEngineThread();
     [gEngineCondition lock];
     gSessionActive.store(true);
+    gStopRequested.store(false);
     gPendingSession = [^{
         MeleeEngineConfig config = {};
         config.disc_path = disc.fileSystemRepresentation;
@@ -378,9 +380,17 @@ InputScript gInputScript;
         const int result = api->run(&config);
         CFRelease(layer);
         MeleePadLog(@"native engine session ended result=%d", result);
-        if (result != 0 && onFailure != nil) {
+        // A session ends on its own only if the engine failed or quit
+        // without being asked; the game view would otherwise keep its last
+        // frame and look frozen.
+        NSString *message = nil;
+        if (result != 0)
+            message = @"The native engine could not start this game image.";
+        else if (!gStopRequested.load())
+            message = @"The game stopped unexpectedly. Press Play to start it again.";
+        if (message != nil && onFailure != nil) {
             dispatch_async(dispatch_get_main_queue(), ^{
-                onFailure(@"The native engine could not start this game image.");
+                onFailure(message);
             });
         }
     } copy];
@@ -393,6 +403,7 @@ InputScript gInputScript;
     if (api == nullptr || !gSessionActive.load())
         return;
     MeleePadLog(@"native engine stop requested");
+    gStopRequested.store(true);
     api->setPaused(false);
     api->stop();
     [gEngineCondition lock];
