@@ -540,3 +540,14 @@ input used for automation gets a native equivalent.
   thermal nominal, no memory warning. Four Exit to Home and Play cycles held
   memory near 2.0 GB at 59.9 FPS. This meets NE11's iPhone target for this
   scene.
+- 30 November, release candidate 0.4.0 (44) from `main` `9877778`: the home
+  panel fits a landscape iPhone (PR #71, cards side by side, tagline removed)
+  and a new app icon and home emblem (PR #72). The public IPA, recipe and
+  `SHA256SUMS` pass PadMint's content audit and the release gate. PadMint's
+  player check passed with that checkout and IPA (PadMint `main` `e5d540d`,
+  Apple's Python 3.9.6, empty PadMint folder, 1,571 seconds). Its personal IPA
+  was installed in place on the iPad and the iPhone 14 after verified backups
+  (`~/.codex/private/ipad-backups-20261130/meleepad-0.4.0-44-before-*`). Both
+  home screens show the new icon, and Play boots the native engine at 59.7 FPS
+  (iPad, render scale 2) and 59.9 FPS (iPhone). The draft `v0.4.0` release
+  carries these files and targets `9877778`. Not published.
