@@ -571,3 +571,14 @@ input used for automation gets a native equivalent.
   3.7.0 (17 November 2026, new websocket matchmaking) is a required update and
   MeleePad's adapter is 3.6.4. Online matches wait on porting 3.7.0 into the
   adapter; see docs/SLIPPI-BUILD.md.
+- 1 December, released: MeleePad 0.4.0 (build 46) published as the latest
+  release, tag `v0.4.0` on `2b4c81c`. The player check before tagging first
+  failed at the new `slippi-module` step, because CMake refused a Slippi build
+  folder left by an earlier checkout, which every PadMint update would have hit.
+  PR #76 moves such a folder aside. The rebuilt public IPA, recipe and
+  `SHA256SUMS` pass PadMint's content audit and the release gate. The player
+  check passed with the release checkout (1,813 seconds) and again after
+  publishing from the release itself (1,836 seconds, catalog 0 problems). Build
+  46 is installed on the iPad and iPhone 14 after verified backups
+  (`~/.codex/private/ipad-backups-20261130/meleepad-0.4.0-45-before-*` holds
+  the latest). Slippi matchmaking still waits on Slippi 3.7.0.
