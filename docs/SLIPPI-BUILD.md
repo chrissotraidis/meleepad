@@ -1,5 +1,48 @@
 # Slippi builds
 
+## Current state
+
+As of 0.4.0 (30 November 2026), no MeleePad build that PadMint makes can play
+Slippi. The Slippi host, account import and network code are in the app, but a
+playable Slippi build also needs four inputs that the PadMint recipe never
+stages:
+
+| Input | Source | Status |
+|---|---|---|
+| Slippi `GALE01r2.ini` code set | Slippi's public [Ishiiruka](https://github.com/project-slippi/Ishiiruka/tree/slippi/Data/Sys) `Data/Sys/GameSettings` | Public, pin a commit |
+| `bootloader.gct` | Same `Data/Sys` folder | Public |
+| `GameFiles/GALE01` resource pack (`MxScn.dat`, `GameSetup.dat`, `.diff` patches) | Same `Data/Sys` folder; the `.diff` files apply to the player's own disc files | Public, patched per player |
+| `gGALE01r2_slippi_recomp.dylib` | Generated from the player's v1.02 DOL plus the code region Slippi's bootloader writes at `0x8065CC80`–`0x8066AA10` | Must be rebuilt |
+
+The September 2026 developer builds produced that module by running a desktop
+boot probe, capturing the loaded code region from RAM, and compiling it with
+DolRecomp (`scripts/probe-slippi-boot.py`, `scripts/build-slippi-snapshot-module.py`).
+Those runs depended on a patch stack (`patches/slippi`) and private
+`ref/slippi-compatibility` folders that were retired when the Slippi host moved
+into the ModernGekko fork, and the private module was never kept. The scripts
+no longer run as written.
+
+Restoring Slippi takes these steps, in order:
+
+1. Pin Slippi's `Data/Sys` inputs above and stage them from
+   `scripts/stage-ios-modules.py`.
+2. Rebuild the capture step against the current ModernGekko `SlippiAdapter`:
+   boot v1.02 headless with Slippi's required code groups and capture the code
+   region. Because the region holds Slippi's codes after the bootloader
+   relocates them, a capture from one disc is valid for every identical v1.02
+   disc.
+3. Compile the module with that region included and verify its native coverage
+   with `require_native_slippi_coverage` in `stage-ios-modules.py`.
+4. Add a `slippi` stage to `padmint.json` so PadMint builds it on the player's
+   Mac, as it builds the offline module and the native engine.
+5. Test on the owner's iPad and iPhone: account import, Unranked search and full
+   matches, then frame pacing over a full match.
+
+Slippi on the native engine is a separate, larger goal (NE9 in
+[the native engine goal loop](NATIVE-ENGINE-GOAL-LOOP.md)).
+
+## Historical builds
+
 The native iOS/iPadOS Slippi host is part of the public source build.
 The public IPA remains an unsigned module-free shell. The owner-tested playable
 iPad app also contains private generated game modules and data; those cannot be
