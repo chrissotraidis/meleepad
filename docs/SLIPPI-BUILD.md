@@ -2,44 +2,61 @@
 
 ## Current state
 
-As of 0.4.0 (30 November 2026), no MeleePad build that PadMint makes can play
-Slippi. The Slippi host, account import and network code are in the app, but a
-playable Slippi build also needs four inputs that the PadMint recipe never
-stages:
+From 0.4.0 (build 45), PadMint builds Slippi's game module on the player's
+Mac, like the offline module and the native engine. Its `slippi-module` step
+runs `scripts/build-slippi-module.py`:
 
-| Input | Source | Status |
-|---|---|---|
-| Slippi `GALE01r2.ini` code set | Slippi's public [Ishiiruka](https://github.com/project-slippi/Ishiiruka/tree/slippi/Data/Sys) `Data/Sys/GameSettings` | Public, pin a commit |
-| `bootloader.gct` | Same `Data/Sys` folder | Public |
-| `GameFiles/GALE01` resource pack (`MxScn.dat`, `GameSetup.dat`, `.diff` patches) | Same `Data/Sys` folder; the `.diff` files apply to the player's own disc files | Public, patched per player |
-| `gGALE01r2_slippi_recomp.dylib` | Generated from the player's v1.02 DOL plus the code region Slippi's bootloader writes at `0x8065CC80`–`0x8066AA10` | Must be rebuilt |
+1. `scripts/fetch-slippi-data.py` downloads Slippi's public Sys files from
+   Project Slippi's Dolphin at `41a7a3a`, the commit MeleePad's Slippi adapter
+   comes from, and checks each against its pinned SHA-256: the code set
+   (`GameSettings/GALE01r2.ini`), `bootloader.gct` and the `GameFiles/GALE01`
+   resource pack. They go to `ref/slippi-data/Sys`, which git ignores.
+2. It rebuilds the game as Slippi's codes leave it in memory: the player's own
+   v1.02 `main.dol`, plus Slippi's required codes placed at `0x8065CC80`,
+   plus the 489 words in [`config/slippi-module-patch.txt`](../config/slippi-module-patch.txt).
+   Those are the words the codes change: values their Gecko writes put in the
+   game text (from the INI and `bootloader.gct`), the branch back from each
+   hook, and values Slippi's own code stores in its region. None comes from
+   the game.
+3. DolRecomp compiles that, and the module is built for iOS in
+   `/tmp/meleepad-module-ios-device-r2-slippi`. `scripts/stage-ios-modules.py`
+   stages it with the Sys files, after checking that it covers Slippi's code
+   region and matches the v1.02 identity.
 
-The September 2026 developer builds produced that module by running a desktop
-boot probe, capturing the loaded code region from RAM, and compiling it with
-DolRecomp (`scripts/probe-slippi-boot.py`, `scripts/build-slippi-snapshot-module.py`).
-Those runs depended on a patch stack (`patches/slippi`) and private
-`ref/slippi-compatibility` folders that were retired when the Slippi host moved
-into the ModernGekko fork, and the private module was never kept. The scripts
-no longer run as written.
+The step takes about ten minutes. The public IPA still contains no module.
 
-Restoring Slippi takes these steps, in order:
+The patch was made from RAM captures on an iPad Pro, after Slippi's menus
+loaded. Two captures, with two different modules, changed exactly the same
+words, and a module rebuilt from the patch matches one built from a capture
+byte for byte. To make a new patch for a new pinned code set, boot Slippi with
+`MELEEPAD_SLIPPI_RAM_CAPTURE=<seconds>` (it saves `slippi-ram.bin` in the
+Slippi run folder, and needs no account), then run
+`scripts/build-slippi-module.py --ram slippi-ram.bin`.
 
-1. Pin Slippi's `Data/Sys` inputs above and stage them from
-   `scripts/stage-ios-modules.py`.
-2. Rebuild the capture step against the current ModernGekko `SlippiAdapter`:
-   boot v1.02 headless with Slippi's required code groups and capture the code
-   region. Because the region holds Slippi's codes after the bootloader
-   relocates them, a capture from one disc is valid for every identical v1.02
-   disc.
-3. Compile the module with that region included and verify its native coverage
-   with `require_native_slippi_coverage` in `stage-ios-modules.py`.
-4. Add a `slippi` stage to `padmint.json` so PadMint builds it on the player's
-   Mac, as it builds the offline module and the native engine.
-5. Test on the owner's iPad and iPhone: account import, Unranked search and full
-   matches, then frame pacing over a full match.
+On the owner's iPad Pro, Slippi's Online Play menus run at 59.9 FPS with this
+module, against 5.5 FPS with the offline module standing in. Matches online
+still use the translated runtime, and their quality is as before; Slippi on the
+native engine is NE9 in [the native engine goal loop](NATIVE-ENGINE-GOAL-LOOP.md).
 
-Slippi on the native engine is a separate, larger goal (NE9 in
-[the native engine goal loop](NATIVE-ENGINE-GOAL-LOOP.md)).
+Slippi still needs your own account: download `user.json` and import it as
+described in the README.
+
+**Slippi 3.7.0.** On 17 November 2026 Project Slippi released Dolphin 3.7.0
+(mainline `v4.0.0-mainline-beta.20`) and made it a required update. With build
+45 and the owner's account on the iPad, Slippi's servers answer "Required
+update available", so matchmaking is blocked. MeleePad's adapter reports
+`3.6.4+meleepad.probe`. Raising that number alone would not work: 3.7.0 moves
+matchmaking to a websocket service, adds input suggestions to the netcode, and
+changes the code set, the GALE01 resource pack and Slippi's Rust extensions
+(43 commits from `41a7a3a` to `v4.0.0-mainline-beta.21`). The update means:
+
+1. Port those changes into `ref/ModernGekko/vendor/dolphin/SlippiAdapter`
+   (`SlippiMatchmaking`, `SlippiNetplay`, `SlippiPad`, `EXI_DeviceSlippi`,
+   `SlippiGameFileLoader`) and rebuild the iOS Rust extensions at their new pin.
+2. Move `scripts/fetch-slippi-data.py` to the new commit and its hashes.
+3. Make a new `config/slippi-module-patch.txt` with
+   `MELEEPAD_SLIPPI_RAM_CAPTURE` and `build-slippi-module.py --ram`.
+4. Play Unranked matches on the iPad and iPhone.
 
 ## Historical builds
 
