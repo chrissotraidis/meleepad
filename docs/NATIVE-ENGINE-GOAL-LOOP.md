@@ -551,3 +551,18 @@ input used for automation gets a native equivalent.
   home screens show the new icon, and Play boots the native engine at 59.7 FPS
   (iPad, render scale 2) and 59.9 FPS (iPhone). The draft `v0.4.0` release
   carries these files and targets `9877778`. Not published.
+- 30 November, Slippi module generator (build 45). No player build had
+  carried Slippi's game module, and the September developer one was gone, so
+  Slippi was not playable. `MELEEPAD_SLIPPI_RAM_CAPTURE` saves main memory
+  after Slippi's menus load. Two captures on the iPad, one running the offline
+  module and one the new Slippi module, changed the same 239 text words and
+  left the same 56,720-byte code region at `0x8065CC80`. Every changed text
+  word comes from Slippi's public INI or `bootloader.gct`. The 489 words that
+  differ from the original game and the raw code list are now
+  `config/slippi-module-patch.txt`. `scripts/build-slippi-module.py` rebuilds
+  the patched game from the player's `main.dol`, the pinned INI and that patch
+  (byte-identical to the capture-built input), compiles it in about ten
+  minutes, and passes `stage-ios-modules.py`'s coverage and identity checks.
+  On the iPad Pro, Slippi's Online Play menus ran at 59.9 FPS with the new
+  module, against 5.5 FPS with the offline module standing in. PadMint runs it
+  as the `slippi-module` step.

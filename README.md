@@ -62,8 +62,8 @@ With PadMint 0.5.5 or newer you can also choose **This Mac**: PadMint builds
 choose your disc image under **Game Data**.
 
 The IPA and the Mac app contain code translated from your disc: they are yours
-alone; never share them. This covers offline play and Online Play rooms.
-PadMint builds do not include Slippi: see [Slippi support](#slippi-support).
+alone; never share them. From a v1.02 disc they also include Slippi's game
+module: see [Slippi support](#slippi-support).
 
 On Windows, PadMint builds the offline game module from your disc with the
 [portable module backend](docs/PADMINT-MODULE.md); see **No Mac?** above.
@@ -78,6 +78,8 @@ On Windows, PadMint builds the offline game module from your disc with the
   v1.02 saves load as they are. See [the native engine](#the-native-engine-for-v102).
 - The home screen fits a landscape iPhone, and MeleePad has a new icon.
 - If the engine ever stops on its own, MeleePad returns to Home and says so.
+- PadMint builds Slippi's game module from your v1.02 disc, so Slippi works
+  again in a PadMint copy once you import your account.
 
 v1.00, Online Play, Slippi and the Mac app keep the static-recompilation
 runtime. See the [release notes](https://github.com/chrissotraidis/meleepad/releases)
@@ -88,7 +90,7 @@ and [older release notes](docs/releases/).
 | Goal | Start here |
 |---|---|
 | Play on your own iPhone or iPad | Make your copy with PadMint on an Apple Silicon Mac: see [Get MeleePad](#get-meleepad). |
-| Use Slippi online | Not available in current builds: see [Slippi support](#slippi-support). |
+| Use Slippi online | Make your copy from a USA v1.02 disc with PadMint, then [import your own account](#import-your-slippi-profile-on-iphone-or-ipad). |
 | Update an existing installation | Keep the same bundle identifier and signing team. Install a **complete private build** in place to retain app data; the public shell would replace your bundled modules. |
 
 ## How MeleePad works
@@ -339,13 +341,12 @@ physical-controller profiles are preserved.
 
 ## Slippi support
 
-**Current builds cannot play Slippi.** Slippi needs a separate game module
-compiled with Slippi's code set built in, and neither PadMint nor the public
-app includes one, so the home card shows "Matching native Slippi module
-missing". In September 2026, private developer builds with that module
-completed real Unranked matches on the maintainer's iPad, with lag and
-disconnects still under investigation. The private pipeline that produced the
-module is being rebuilt; see [the Slippi build guide](docs/SLIPPI-BUILD.md#current-state).
+From 0.4.0 (build 45), PadMint builds Slippi's game module from your own
+v1.02 disc and Slippi's public code set, so a PadMint copy is ready for Slippi
+once you import your account below. Slippi matches use the translated runtime;
+in September 2026 developer builds completed real Unranked matches on the
+maintainer's iPad, with lag and disconnects still under investigation. See
+[how the module is built](docs/SLIPPI-BUILD.md#current-state).
 Project Slippi has not endorsed this port.
 
 Ranked follows Slippi's current access rules. A subscription prompt from
