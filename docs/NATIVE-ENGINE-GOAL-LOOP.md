@@ -566,3 +566,8 @@ input used for automation gets a native equivalent.
   On the iPad Pro, Slippi's Online Play menus ran at 59.9 FPS with the new
   module, against 5.5 FPS with the offline module standing in. PadMint runs it
   as the `slippi-module` step.
+- Build 45 on the iPad with the owner's account: Slippi boots at 59.9 FPS and
+  signs in, then Slippi's servers answer "Required update available". Slippi
+  3.7.0 (17 November 2026, new websocket matchmaking) is a required update and
+  MeleePad's adapter is 3.6.4. Online matches wait on porting 3.7.0 into the
+  adapter; see docs/SLIPPI-BUILD.md.
