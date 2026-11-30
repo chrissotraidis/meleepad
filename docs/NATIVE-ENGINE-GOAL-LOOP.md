@@ -527,3 +527,16 @@ input used for automation gets a native equivalent.
   (`~/.codex/private/ipad-backups-20261130/meleepad-0.4.0-41-verified`, 1,795
   files). Home shows build 42, and Play reaches the intro at 60 FPS without
   preparing graphics again.
+- 30 November, iPhone 14 (iPhone14,7, iOS 27.2.1, 5.7 GB): 0.4.0 (42) from the
+  player-check personal IPA installed fresh as `com.meleepad.MeleePad`.
+  `-meleepadImportTest` imported the Rev 2 image through the normal import
+  flow. First launch prepared 5,528 pipelines in about four and a half
+  minutes, then showed the game's memory card prompt. A 617-second four-CPU
+  Big Blue match (`MELEE_FPS`, default render scale) averaged 59.90 FPS
+  (lowest second 59.8), worst frame 19.9 ms, no frame over 20 ms, excluding
+  the 145 ms first frame and a 7-second pause while iOS held the app inactive.
+  During that pause Aurora logged "Surface present failed" once and resumed at
+  60 FPS when the app became active. 1.4–1.9 GB resident, about 23% app CPU,
+  thermal nominal, no memory warning. Four Exit to Home and Play cycles held
+  memory near 2.0 GB at 59.9 FPS. This meets NE11's iPhone target for this
+  scene.

@@ -136,7 +136,8 @@ not. The home screen, menus, touch controls, settings and memory card stay the
 same, and the memory card keeps Dolphin's format, so existing saves carry over.
 v1.00, Online Play, Slippi and the macOS app keep the static-recompilation
 runtime described above. The first launch compiles graphics pipelines for
-about two minutes and shows "Preparing graphics" while it does. Public
+two to five minutes, depending on the device, and shows "Preparing graphics"
+while it does. Public
 releases contain no engine, as they contain no game module.
 
 The iPhone and iPad app imports a user-supplied game image from Files. The macOS
