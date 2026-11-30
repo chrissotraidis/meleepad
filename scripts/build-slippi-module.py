@@ -25,6 +25,7 @@ import re
 import struct
 import subprocess
 import sys
+import time
 
 ROOT = Path(__file__).resolve().parents[1]
 V102_DOL_SHA256 = "dc21504513424350bda17a7c65e82371b45112a5dfc1e9f2749a8b7ab0eff646"
@@ -146,6 +147,16 @@ def main():
                    check=True)
     (generated / "generated/main.dol").write_bytes(fixture.read_bytes())
 
+    # The build folder is shared by every MeleePad folder on this Mac, and
+    # PadMint makes a new one for each version. CMake refuses a folder set up
+    # from another source, so move that one aside (nothing is deleted), as
+    # scripts/ios-build-core-device.sh does for the offline module.
+    cache = args.build / "CMakeCache.txt"
+    template = mg / "vendor/dolphin/module-template"
+    if cache.is_file() and f"CMAKE_HOME_DIRECTORY:INTERNAL={template}\n" not in cache.read_text():
+        earlier = args.build.with_name(args.build.name + time.strftime(".earlier-%Y%m%d-%H%M%S"))
+        args.build.rename(earlier)
+        print(f"Moved a Slippi module build from another MeleePad folder aside: {earlier}")
     subprocess.run(["cmake", "-S", str(mg / "vendor/dolphin/module-template"), "-B", str(args.build),
                     "-G", "Ninja", "-DCMAKE_BUILD_TYPE=Release",
                     "-DCMAKE_TOOLCHAIN_FILE=" + str(ROOT / "scripts/ios-device-toolchain.cmake"),
