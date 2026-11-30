@@ -1414,12 +1414,6 @@ static NSUInteger MeleePadRegularFileCount(NSString *directory) {
     brand.adjustsFontSizeToFitWidth = YES;
     brand.minimumScaleFactor = 0.7;
     [identity addArrangedSubview:brand];
-    UILabel *edition = [UILabel new];
-    edition.text = @"THE GAMECUBE CLASSIC. ON YOUR TERMS.";
-    edition.font = [UIFont systemFontOfSize:compact ? 9 : 11 weight:UIFontWeightBold];
-    edition.textColor = amber;
-    edition.adjustsFontSizeToFitWidth = YES;
-    [identity addArrangedSubview:edition];
 
     UIView *panel = [UIView new];
     panel.backgroundColor = [UIColor colorWithRed:0.075 green:0.095 blue:0.20 alpha:1];
@@ -1429,18 +1423,12 @@ static NSUInteger MeleePadRegularFileCount(NSString *directory) {
     [layout addArrangedSubview:panel];
     UIStackView *content = [UIStackView new];
     content.axis = UILayoutConstraintAxisVertical;
-    content.spacing = compact ? 10 : 20;
+    content.spacing = compact ? 8 : 20;
     content.translatesAutoresizingMaskIntoConstraints = NO;
     [panel addSubview:content];
-    UILabel *eyebrow = [UILabel new];
-    eyebrow.text = originalReady || (gameDataReady && slippiModuleReady)
-        ? @"CHOOSE YOUR EXPERIENCE" : @"BUILD YOUR SETUP";
-    eyebrow.font = [UIFont systemFontOfSize:11 weight:UIFontWeightHeavy];
-    eyebrow.textColor = amber;
-    [content addArrangedSubview:eyebrow];
     UILabel *title = [UILabel new];
     title.text = @"MeleePad";
-    title.font = [UIFont systemFontOfSize:compact ? 27 : 38 weight:UIFontWeightBold];
+    title.font = [UIFont systemFontOfSize:compact ? 24 : 38 weight:UIFontWeightBold];
     title.textColor = UIColor.whiteColor;
     [content addArrangedSubview:title];
     _homeStatusLabel = [UILabel new];
@@ -1454,8 +1442,9 @@ static NSUInteger MeleePadRegularFileCount(NSString *directory) {
     [content addArrangedSubview:_homeStatusLabel];
 
     UIStackView *choices = [UIStackView new];
-    choices.axis = compact ? UILayoutConstraintAxisVertical : UILayoutConstraintAxisHorizontal;
-    choices.spacing = 12;
+    // Side by side on every screen: stacked, the two cards overflow a phone.
+    choices.axis = UILayoutConstraintAxisHorizontal;
+    choices.spacing = compact ? 10 : 12;
     choices.alignment = UIStackViewAlignmentFill;
     choices.distribution = UIStackViewDistributionFillEqually;
     [content addArrangedSubview:choices];
@@ -1471,22 +1460,29 @@ static NSUInteger MeleePadRegularFileCount(NSString *directory) {
 
         UIStackView *cardContent = [UIStackView new];
         cardContent.axis = UILayoutConstraintAxisVertical;
-        cardContent.spacing = compact ? 7 : 10;
+        cardContent.spacing = compact ? 6 : 10;
         cardContent.translatesAutoresizingMaskIntoConstraints = NO;
         [card addSubview:cardContent];
 
         UILabel *heading = [UILabel new];
         heading.text = cardTitle;
-        heading.font = [UIFont systemFontOfSize:compact ? 18 : 21 weight:UIFontWeightBold];
+        heading.font = [UIFont systemFontOfSize:compact ? 16 : 21 weight:UIFontWeightBold];
         heading.textColor = UIColor.whiteColor;
+        heading.adjustsFontSizeToFitWidth = YES;
+        heading.minimumScaleFactor = 0.8;
         [cardContent addArrangedSubview:heading];
 
         UILabel *detail = [UILabel new];
         detail.text = cardSubtitle;
-        detail.font = [UIFont systemFontOfSize:compact ? 12 : 13 weight:UIFontWeightMedium];
+        detail.font = [UIFont systemFontOfSize:compact ? 11 : 13 weight:UIFontWeightMedium];
         detail.textColor = muted;
         detail.numberOfLines = 0;
         [cardContent addArrangedSubview:detail];
+        // Keep the two buttons level when one card's detail is longer.
+        UIView *spacer = [UIView new];
+        [spacer setContentHuggingPriority:UILayoutPriorityDefaultLow
+                                  forAxis:UILayoutConstraintAxisVertical];
+        [cardContent addArrangedSubview:spacer];
 
         UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem];
         UIButtonConfiguration *buttonConfiguration =
@@ -1496,8 +1492,19 @@ static NSUInteger MeleePadRegularFileCount(NSString *directory) {
         buttonConfiguration.imagePadding = 8;
         buttonConfiguration.baseBackgroundColor = buttonColor;
         buttonConfiguration.baseForegroundColor = [UIColor colorWithRed:0.10 green:0.07 blue:0.02 alpha:1];
-        buttonConfiguration.contentInsets = NSDirectionalEdgeInsetsMake(compact ? 12 : 14, 10,
-                                                                          compact ? 12 : 14, 10);
+        buttonConfiguration.contentInsets = NSDirectionalEdgeInsetsMake(compact ? 9 : 14, 8,
+                                                                          compact ? 9 : 14, 8);
+        if (compact) {
+            buttonConfiguration.imagePadding = 6;
+            buttonConfiguration.titleTextAttributesTransformer =
+                ^NSDictionary<NSAttributedStringKey, id> *(NSDictionary<NSAttributedStringKey, id> *attributes) {
+                    NSMutableDictionary *compactAttributes = [attributes mutableCopy];
+                    compactAttributes[NSFontAttributeName] = [UIFont systemFontOfSize:14 weight:UIFontWeightSemibold];
+                    return compactAttributes;
+                };
+            buttonConfiguration.preferredSymbolConfigurationForImage =
+                [UIImageSymbolConfiguration configurationWithPointSize:13 weight:UIImageSymbolWeightSemibold];
+        }
         buttonConfiguration.cornerStyle = UIButtonConfigurationCornerStyleMedium;
         button.configuration = buttonConfiguration;
         button.accessibilityIdentifier = identifier;
@@ -1505,12 +1512,12 @@ static NSUInteger MeleePadRegularFileCount(NSString *directory) {
         [cardContent addArrangedSubview:button];
 
         [NSLayoutConstraint activateConstraints:@[
-            [cardContent.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:compact ? 14 : 18],
-            [cardContent.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:compact ? -14 : -18],
-            [cardContent.topAnchor constraintEqualToAnchor:card.topAnchor constant:compact ? 14 : 18],
-            [cardContent.bottomAnchor constraintEqualToAnchor:card.bottomAnchor constant:compact ? -14 : -18],
-            [button.heightAnchor constraintGreaterThanOrEqualToConstant:compact ? 44 : 48],
-            [card.heightAnchor constraintGreaterThanOrEqualToConstant:compact ? 142 : 168],
+            [cardContent.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:compact ? 12 : 18],
+            [cardContent.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:compact ? -12 : -18],
+            [cardContent.topAnchor constraintEqualToAnchor:card.topAnchor constant:compact ? 12 : 18],
+            [cardContent.bottomAnchor constraintEqualToAnchor:card.bottomAnchor constant:compact ? -12 : -18],
+            [button.heightAnchor constraintGreaterThanOrEqualToConstant:compact ? 40 : 48],
+            [card.heightAnchor constraintGreaterThanOrEqualToConstant:compact ? 0 : 168],
         ]];
         return card;
     };
@@ -1573,7 +1580,7 @@ static NSUInteger MeleePadRegularFileCount(NSString *directory) {
         configuration.imagePadding = 7;
         configuration.baseBackgroundColor = [UIColor colorWithRed:0.16 green:0.20 blue:0.35 alpha:1];
         configuration.baseForegroundColor = UIColor.whiteColor;
-        configuration.contentInsets = NSDirectionalEdgeInsetsMake(12, 8, 12, 8);
+        configuration.contentInsets = NSDirectionalEdgeInsetsMake(compact ? 9 : 12, 8, compact ? 9 : 12, 8);
         data.configuration = configuration;
         [data addTarget:self action:@selector(presentGameDataImport) forControlEvents:UIControlEventTouchUpInside];
         [actions addArrangedSubview:data];
@@ -1585,7 +1592,7 @@ static NSUInteger MeleePadRegularFileCount(NSString *directory) {
     configuration.imagePadding = 7;
     configuration.baseBackgroundColor = [UIColor colorWithRed:0.16 green:0.20 blue:0.35 alpha:1];
     configuration.baseForegroundColor = UIColor.whiteColor;
-    configuration.contentInsets = NSDirectionalEdgeInsetsMake(12, 8, 12, 8);
+    configuration.contentInsets = NSDirectionalEdgeInsetsMake(compact ? 9 : 12, 8, compact ? 9 : 12, 8);
     _homeSettingsButton.configuration = configuration;
     _homeSettingsButton.showsMenuAsPrimaryAction = YES;
     _homeSettingsButton.menu = [_overlay startupMenu];
@@ -1596,13 +1603,13 @@ static NSUInteger MeleePadRegularFileCount(NSString *directory) {
     footer.textColor = muted;
     [content addArrangedSubview:footer];
 
-    CGFloat padding = compact ? 20 : 32;
+    CGFloat padding = compact ? 16 : 32;
     [NSLayoutConstraint activateConstraints:@[
         [content.leadingAnchor constraintEqualToAnchor:panel.leadingAnchor constant:padding],
         [content.trailingAnchor constraintEqualToAnchor:panel.trailingAnchor constant:-padding],
         [content.topAnchor constraintEqualToAnchor:panel.topAnchor constant:padding],
         [content.bottomAnchor constraintEqualToAnchor:panel.bottomAnchor constant:-padding],
-        [identity.widthAnchor constraintEqualToAnchor:layout.widthAnchor multiplier:0.38],
+        [identity.widthAnchor constraintEqualToAnchor:layout.widthAnchor multiplier:compact ? 0.30 : 0.38],
         [layout.centerXAnchor constraintEqualToAnchor:_homeView.safeAreaLayoutGuide.centerXAnchor],
         [layout.centerYAnchor constraintEqualToAnchor:_homeView.safeAreaLayoutGuide.centerYAnchor],
         [layout.leadingAnchor constraintGreaterThanOrEqualToAnchor:_homeView.safeAreaLayoutGuide.leadingAnchor constant:24],
