@@ -1925,7 +1925,15 @@ static NSUInteger MeleePadRegularFileCount(NSString *directory) {
                       modulePath:modulePath
                    userDirectory:userDirectory
                          onError:^(NSString *message) {
-        [weakSelf presentBootError:message];
+        MeleePadGameViewController *strongSelf = weakSelf;
+        if (strongSelf == nil)
+            return;
+        // The native engine reports here after its session has ended, so
+        // leave the stopped game view for Home before explaining.
+        if ([strongSelf->_coreHost isKindOfClass:MeleePadNativeHost.class] &&
+            !strongSelf->_coreHost.isRunning)
+            [strongSelf gameOverlayRequestsExitToHome:nil];
+        [strongSelf presentBootError:message];
     }];
 }
 
