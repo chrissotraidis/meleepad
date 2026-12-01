@@ -91,9 +91,9 @@ ISO or Slippi account into that IPA could not make it playable.
 A playable iPhone or iPad build must be generated locally from your own
 supported disc image, then signed with your Apple development account. The
 documented and validated build path uses an Apple Silicon Mac. Start with the
-[requirements](../README.md#requirements), follow the
-[physical-device build steps](../README.md#build-for-a-physical-iphone-or-ipad), and finish
-with [first-launch game-data import](../README.md#first-launch-on-iphone-or-ipad).
+[requirements](BUILDING.md#requirements), follow the
+[physical-device build steps](BUILDING.md#build-for-a-physical-iphone-or-ipad), and finish
+with [first-launch game-data import](BUILDING.md#first-launch-on-iphone-or-ipad).
 
 An Intel Mac can sideload an already complete, appropriately signed iPhone/iPad
 IPA. The current playable-build workflow is documented and tested on Apple
@@ -113,7 +113,7 @@ directions.
 This is not yet a public multiplayer beta. Physical-device Internet matches,
 independent outside networks, complete cross-platform matches and rematches,
 real-world NAT success, lifecycle recovery, and a production public-game browser
-remain unverified. See [Experimental multiplayer](../README.md#experimental-multiplayer) for
+remain unverified. See [the Online Play guide](ONLINE-PLAY.md) for
 the exact boundary.
 
 </details>
