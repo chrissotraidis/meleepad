@@ -46,6 +46,12 @@ static NSData *MeleePadSlippiReadAccount(void) {
     CFTypeRef result = nullptr;
     if (SecItemCopyMatching((__bridge CFDictionaryRef)query, &result) == errSecSuccess)
         return CFBridgingRelease(result);
+    // A RAM capture for building the Slippi module boots Slippi offline to its
+    // menus and never signs in, so it runs without an imported account.
+    if (NSProcessInfo.processInfo.environment[@"MELEEPAD_SLIPPI_RAM_CAPTURE"].length > 0)
+        return [@"{\"uid\":\"capture\",\"playKey\":\"capture\",\"displayName\":\"Capture\","
+                @"\"connectCode\":\"CAPT#000\",\"latestVersion\":\"3.4.0\"}"
+            dataUsingEncoding:NSUTF8StringEncoding];
 #if TARGET_OS_SIMULATOR
     return [NSData dataWithContentsOfFile:MeleePadSlippiSimulatorAccountPath()];
 #else

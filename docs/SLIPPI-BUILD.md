@@ -1,5 +1,65 @@
 # Slippi builds
 
+## Current state
+
+From 0.4.0 (build 45), PadMint builds Slippi's game module on the player's
+Mac, like the offline module and the native engine. Its `slippi-module` step
+runs `scripts/build-slippi-module.py`:
+
+1. `scripts/fetch-slippi-data.py` downloads Slippi's public Sys files from
+   Project Slippi's Dolphin at `41a7a3a`, the commit MeleePad's Slippi adapter
+   comes from, and checks each against its pinned SHA-256: the code set
+   (`GameSettings/GALE01r2.ini`), `bootloader.gct` and the `GameFiles/GALE01`
+   resource pack. They go to `ref/slippi-data/Sys`, which git ignores.
+2. It rebuilds the game as Slippi's codes leave it in memory: the player's own
+   v1.02 `main.dol`, plus Slippi's required codes placed at `0x8065CC80`,
+   plus the 489 words in [`config/slippi-module-patch.txt`](../config/slippi-module-patch.txt).
+   Those are the words the codes change: values their Gecko writes put in the
+   game text (from the INI and `bootloader.gct`), the branch back from each
+   hook, and values Slippi's own code stores in its region. None comes from
+   the game.
+3. DolRecomp compiles that, and the module is built for iOS in
+   `/tmp/meleepad-module-ios-device-r2-slippi`. `scripts/stage-ios-modules.py`
+   stages it with the Sys files, after checking that it covers Slippi's code
+   region and matches the v1.02 identity.
+
+The step takes about ten minutes. The public IPA still contains no module.
+
+The patch was made from RAM captures on an iPad Pro, after Slippi's menus
+loaded. Two captures, with two different modules, changed exactly the same
+words, and a module rebuilt from the patch matches one built from a capture
+byte for byte. To make a new patch for a new pinned code set, boot Slippi with
+`MELEEPAD_SLIPPI_RAM_CAPTURE=<seconds>` (it saves `slippi-ram.bin` in the
+Slippi run folder, and needs no account), then run
+`scripts/build-slippi-module.py --ram slippi-ram.bin`.
+
+On the owner's iPad Pro, Slippi's Online Play menus run at 59.9 FPS with this
+module, against 5.5 FPS with the offline module standing in. Matches online
+still use the translated runtime, and their quality is as before; Slippi on the
+native engine is NE9 in [the native engine goal loop](NATIVE-ENGINE-GOAL-LOOP.md).
+
+Slippi still needs your own account: download `user.json` and import it as
+described in the README.
+
+**Slippi 3.7.0.** On 17 November 2026 Project Slippi released Dolphin 3.7.0
+(mainline `v4.0.0-mainline-beta.20`) and made it a required update. With build
+45 and the owner's account on the iPad, Slippi's servers answer "Required
+update available", so matchmaking is blocked. MeleePad's adapter reports
+`3.6.4+meleepad.probe`. Raising that number alone would not work: 3.7.0 moves
+matchmaking to a websocket service, adds input suggestions to the netcode, and
+changes the code set, the GALE01 resource pack and Slippi's Rust extensions
+(43 commits from `41a7a3a` to `v4.0.0-mainline-beta.21`). The update means:
+
+1. Port those changes into `ref/ModernGekko/vendor/dolphin/SlippiAdapter`
+   (`SlippiMatchmaking`, `SlippiNetplay`, `SlippiPad`, `EXI_DeviceSlippi`,
+   `SlippiGameFileLoader`) and rebuild the iOS Rust extensions at their new pin.
+2. Move `scripts/fetch-slippi-data.py` to the new commit and its hashes.
+3. Make a new `config/slippi-module-patch.txt` with
+   `MELEEPAD_SLIPPI_RAM_CAPTURE` and `build-slippi-module.py --ram`.
+4. Play Unranked matches on the iPad and iPhone.
+
+## Historical builds
+
 The native iOS/iPadOS Slippi host is part of the public source build.
 The public IPA remains an unsigned module-free shell. The owner-tested playable
 iPad app also contains private generated game modules and data; those cannot be

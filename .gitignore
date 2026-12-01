@@ -3,6 +3,7 @@
 # All local references, retail media, generated game code, and build products.
 ref/*
 !ref/ModernGekko/
+!ref/melee-pc
 build*/
 /artifacts/
 apple/ios/Provisioned/

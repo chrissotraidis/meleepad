@@ -340,6 +340,17 @@ static NSString *MeleePadNetplayFailureMessage(moderngekko::frontend::NetplayExi
     return _running->load();
 }
 
+- (void)rememberGameRoot:(NSString *)gameRoot
+           discImagePath:(NSString *)discImagePath
+              modulePath:(NSString *)modulePath
+           userDirectory:(NSString *)userDirectory {
+    _gameRevision = MeleePadRevisionAtRoot(gameRoot);
+    _lastGameRoot = [gameRoot copy];
+    _lastDiscImagePath = [discImagePath copy];
+    _lastModulePath = [modulePath copy];
+    _lastUserDirectory = [userDirectory copy];
+}
+
 - (void)startWithGameRoot:(NSString *)gameRoot
             discImagePath:(NSString *)discImagePath
                modulePath:(NSString *)modulePath
@@ -1354,6 +1365,10 @@ static NSString *MeleePadNetplayFailureMessage(moderngekko::frontend::NetplayExi
     auto &metrics = Core::System::GetInstance().GetPerfMetrics();
     return [NSString stringWithFormat:@"%ux%u", metrics.GetEFBWidth(),
                                       metrics.GetEFBHeight()];
+}
+
+- (NSString *)startupStatus {
+    return nil;
 }
 
 - (NSString *)takeGameplayTimingSummary {

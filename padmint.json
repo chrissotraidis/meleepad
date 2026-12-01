@@ -74,6 +74,25 @@
           ]
         },
         {
+          "stage": "native",
+          "command": [
+            "{repo}/scripts/build-native-engine.sh"
+          ],
+          "on": [
+            "macos"
+          ]
+        },
+        {
+          "stage": "slippi-module",
+          "command": [
+            "python3",
+            "{repo}/scripts/build-slippi-module.py"
+          ],
+          "on": [
+            "macos"
+          ]
+        },
+        {
           "stage": "package",
           "command": [
             "{repo}/scripts/package-ios.sh",
@@ -269,6 +288,21 @@
         "note": "Install Rustup, then run: rustup toolchain install 1.88.0 --target aarch64-apple-ios",
         "hosts": [
           "macos-arm64"
+        ]
+      },
+      {
+        "name": "gcc-16",
+        "label": "Homebrew GCC",
+        "version_args": [
+          "--version"
+        ],
+        "player": true,
+        "note": "The native v1.02 engine is compiled with GCC. Install Homebrew, then run: brew install gcc",
+        "hosts": [
+          "macos-arm64"
+        ],
+        "targets": [
+          "ios"
         ]
       },
       {
