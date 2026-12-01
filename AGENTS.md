@@ -8,6 +8,28 @@ Keep changes simple, focused and consistent with the existing application design
 Recheck controls and navigation after changing their wiring. Do not suggest Figma.
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before implementation.
 
+## Contributors
+
+- **Only people are listed as contributors. Agents never are.** Claude Code,
+  Codex, Copilot, Cursor, Gemini and every other AI tool must never appear in
+  MeleePad's Contributors list. A commit's author and committer must be a
+  person, and no commit message, PR title or PR body may carry a
+  `Co-Authored-By:` line naming an AI tool, `noreply@anthropic.com` or a
+  "Generated with …" line. Describing AI use in prose, as the README's AI note
+  does, is fine.
+- GitHub builds the Contributors sidebar from commit authors and co-author
+  lines, so taking a name off it means rewriting `main`. That happened on
+  1 December 2026: four commits from PR #57 credited Claude, and `main`, the
+  open PR branches and the v0.3.1, v0.4.0 and v0.4.1 tags were rewritten with
+  identical files. A backup of the earlier history is in
+  `~/.codex/private/meleepad-credit-rewrite/backup-before-rewrite.git`. If the
+  sidebar stays cached afterwards, rename the default branch to a temporary
+  name, open the repository page once and rename it back.
+- Before merging anyone's PR, read its commits. If one credits an AI tool, ask
+  the contributor to fix it or squash-merge with the line removed. The
+  `Commit credits` check fails such a PR and flags such a push to `main`, and
+  `.claude/settings.json` turns off Claude Code's own co-author line here.
+
 ## Ownership and dependencies
 
 - MeleePad owns its Apple app, controls, import flow and packaging. Runtime and
