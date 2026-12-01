@@ -10,7 +10,7 @@ import os
 from pathlib import Path
 import subprocess
 
-REVISION = '4ad5ab440f3d277cfea82accbadfdcdc9510f2f9'
+REVISION = 'bb82e73e3d16f260d7936a42cbfcda252753ed46'
 SOURCE_URL = 'https://github.com/chrissotraidis/slippi-rust-extensions.git'
 TOOLCHAIN = '1.88.0'
 

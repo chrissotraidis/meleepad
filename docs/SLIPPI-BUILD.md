@@ -2,7 +2,7 @@
 
 ## Current state
 
-From 0.4.0 (build 45), PadMint builds Slippi's game module on the player's
+From 0.4.0, PadMint builds Slippi's game module on the player's
 Mac, like the offline module and the native engine. Its `slippi-module` step
 runs `scripts/build-slippi-module.py`:
 
@@ -13,7 +13,7 @@ runs `scripts/build-slippi-module.py`:
    resource pack. They go to `ref/slippi-data/Sys`, which git ignores.
 2. It rebuilds the game as Slippi's codes leave it in memory: the player's own
    v1.02 `main.dol`, plus Slippi's required codes placed at `0x8065CC80`,
-   plus the 489 words in [`config/slippi-module-patch.txt`](../config/slippi-module-patch.txt).
+   plus the 492 words in [`config/slippi-module-patch.txt`](../config/slippi-module-patch.txt).
    Those are the words the codes change: values their Gecko writes put in the
    game text (from the INI and `bootloader.gct`), the branch back from each
    hook, and values Slippi's own code stores in its region. None comes from
@@ -41,22 +41,18 @@ native engine is NE9 in [the native engine goal loop](NATIVE-ENGINE-GOAL-LOOP.md
 Slippi still needs your own account: download `user.json` and import it as
 described in the README.
 
-**Slippi 3.7.0.** On 17 November 2026 Project Slippi released Dolphin 3.7.0
-(mainline `v4.0.0-mainline-beta.20`) and made it a required update. With build
-45 and the owner's account on the iPad, Slippi's servers answer "Required
-update available", so matchmaking is blocked. MeleePad's adapter reports
-`3.6.4+meleepad.probe`. Raising that number alone would not work: 3.7.0 moves
-matchmaking to a websocket service, adds input suggestions to the netcode, and
-changes the code set, the GALE01 resource pack and Slippi's Rust extensions
-(43 commits from `41a7a3a` to `v4.0.0-mainline-beta.21`). The update means:
-
-1. Port those changes into `ref/ModernGekko/vendor/dolphin/SlippiAdapter`
-   (`SlippiMatchmaking`, `SlippiNetplay`, `SlippiPad`, `EXI_DeviceSlippi`,
-   `SlippiGameFileLoader`) and rebuild the iOS Rust extensions at their new pin.
-2. Move `scripts/fetch-slippi-data.py` to the new commit and its hashes.
-3. Make a new `config/slippi-module-patch.txt` with
-   `MELEEPAD_SLIPPI_RAM_CAPTURE` and `build-slippi-module.py --ram`.
-4. Play Unranked matches on the iPad and iPhone.
+**Slippi 3.7.0.** On 17 November 2026 Project Slippi made Dolphin 3.7.0
+(mainline `v4.0.0-mainline-beta.21`) a required update. 0.4.1 follows it:
+the adapter in the RecompCore fork merges the 43 upstream commits (websocket
+matchmaking and STUN, input suggestions, player-drop handling, match quality
+checks in Rust, game file content links), the Slippi Rust extensions move to
+upstream `934f373`, `scripts/fetch-slippi-data.py` pins the 3.7.0 Sys files,
+and `config/slippi-module-patch.txt` was regenerated from a capture with the
+new code set, which now ends at `0x8066AF68`. The adapter reports
+`3.7.0+meleepad`. iOS has no USB GameCube adapter, so MeleePad receives and
+applies opponents' input suggestions and sends none. With the owner's account
+on the iPad, Slippi's servers accept it and the Online Play menu opens at 59.9
+FPS.
 
 ## Historical builds
 

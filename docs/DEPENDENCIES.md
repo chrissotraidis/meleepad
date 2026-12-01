@@ -18,8 +18,8 @@ MeleePad
 
 | Component | MeleePad fork commit | Upstream base |
 | --- | --- | --- |
-| modernGekko | [`9be2c5b0a4ef1a3dfacee4de1bce6094c12abb6d`](https://github.com/chrissotraidis/ModernGekko/commit/9be2c5b0a4ef1a3dfacee4de1bce6094c12abb6d) | [`048c426ba3db0369e40826d22ad3adcce7fe7c58`](https://github.com/ExpansionPak/ModernGekko/commit/048c426ba3db0369e40826d22ad3adcce7fe7c58) |
-| recompCore | [`3f2a51fb1b29476432aa755fa9916c808bac45a9`](https://github.com/chrissotraidis/RecompCore/commit/3f2a51fb1b29476432aa755fa9916c808bac45a9) | [`e13ab348f13cd67879f6db6e9d7185410f8f62c6`](https://github.com/ExpansionPak/RecompCore/commit/e13ab348f13cd67879f6db6e9d7185410f8f62c6) |
+| modernGekko | [`b059fd19837012d93126b0051f321c6dcf47b871`](https://github.com/chrissotraidis/ModernGekko/commit/b059fd19837012d93126b0051f321c6dcf47b871) | [`048c426ba3db0369e40826d22ad3adcce7fe7c58`](https://github.com/ExpansionPak/ModernGekko/commit/048c426ba3db0369e40826d22ad3adcce7fe7c58) |
+| recompCore | [`88657e9855589c8a993d083e405004606010f135`](https://github.com/chrissotraidis/RecompCore/commit/88657e9855589c8a993d083e405004606010f135) | [`e13ab348f13cd67879f6db6e9d7185410f8f62c6`](https://github.com/ExpansionPak/RecompCore/commit/e13ab348f13cd67879f6db6e9d7185410f8f62c6) |
 | dolRecomp | [`7a18425130a98596364d6063a49562d0f731230b`](https://github.com/chrissotraidis/DolRecomp/commit/7a18425130a98596364d6063a49562d0f731230b) | [`93b881c8f73df1d64a88491f2aa50c7c9ed2384d`](https://github.com/ExpansionPak/DolRecomp/commit/93b881c8f73df1d64a88491f2aa50c7c9ed2384d) |
 | enet | [`c8827b136c5681d0b12d30a0746492527d7cfced`](https://github.com/chrissotraidis/enet/commit/c8827b136c5681d0b12d30a0746492527d7cfced) | [`2662c0de09e36f2a2030ccc2c528a3e4c9e8138a`](https://github.com/lsalzman/enet/commit/2662c0de09e36f2a2030ccc2c528a3e4c9e8138a) |
 | meleePc | [`1cfa3ccac5c60912c7758f6e1089e9ecd76794b9`](https://github.com/chrissotraidis/melee-pc/commit/1cfa3ccac5c60912c7758f6e1089e9ecd76794b9) | [`0fb0af3304d3469308b5574369a6ec86f145632f`](https://github.com/999sian/melee-pc/commit/0fb0af3304d3469308b5574369a6ec86f145632f) |
@@ -31,7 +31,8 @@ the engine's other third-party sources are pinned inside the fork by commit and
 archive hash; `scripts/build-native-engine.sh` downloads them at build time.
 
 Slippi Rust is pinned by the RecompCore gitlink to
-[`4ad5ab440f3d277cfea82accbadfdcdc9510f2f9`](https://github.com/chrissotraidis/slippi-rust-extensions/commit/4ad5ab440f3d277cfea82accbadfdcdc9510f2f9).
+[`bb82e73e3d16f260d7936a42cbfcda252753ed46`](https://github.com/chrissotraidis/slippi-rust-extensions/commit/bb82e73e3d16f260d7936a42cbfcda252753ed46)
+(upstream `934f373`, Slippi 3.7.0, plus MeleePad's static-library change).
 The adapter records its Slippi Dolphin donor commit and retains the original
 notices. Rust dependencies are selected by its committed Cargo.lock and built
 with Rust 1.88.0. See [Slippi builds](SLIPPI-BUILD.md).
