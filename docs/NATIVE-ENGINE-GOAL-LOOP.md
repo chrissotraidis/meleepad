@@ -582,3 +582,18 @@ input used for automation gets a native equivalent.
   46 is installed on the iPad and iPhone 14 after verified backups
   (`~/.codex/private/ipad-backups-20261130/meleepad-0.4.0-45-before-*` holds
   the latest). Slippi matchmaking still waits on Slippi 3.7.0.
+- 1 December, 0.4.1 (47) released, tag `v0.4.1` on `4423676`: Slippi updated to
+  3.7.0 (PR #78). Slippi's servers had rejected the 3.6.4-based adapter with
+  "Required update available" since 17 November. The RecompCore adapter merges
+  Slippi Dolphin `v4.0.0-mainline-beta.21` (7 conflicting hunks, resolved by
+  hand), the Rust extensions move to `934f373`, and the Sys files and Slippi
+  module patch were regenerated for the new code set (region ends at
+  `0x8066AF68`, 492 words). Input suggestions are received and applied but
+  never sent, since iOS has no USB GameCube adapter. The player check passed
+  before tagging (2,778 seconds) and after publishing (1,917 seconds, catalog 0
+  problems). Build 47 is installed on the iPad and iPhone 14 after verified
+  backups. With the owner's account, the Online Play menu opens at 59.9 FPS and
+  the native engine runs a four-CPU match at 60 FPS. No full Slippi match has
+  been played on 0.4.1. The TV branch (PR #63) now includes 0.4.0 and waits on
+  a TV retest. The test apps were removed and the iPhone's copied disc image was
+  emptied.
