@@ -11,7 +11,7 @@ from pathlib import Path
 
 OVERLAY = Path("ref/ModernGekko/vendor/dolphin/SlippiAdapter/Source")
 SLIPPI_GAME_SETTINGS = Path(
-    "ref/slippi-compatibility/upstream/Data/Sys/GameSettings/GALE01r2.ini"
+    "ref/slippi-data/Sys/GameSettings/GALE01r2.ini"
 )
 OVERLAY_FILES = (
     "Core/Slippi/SlippiCompat.h",

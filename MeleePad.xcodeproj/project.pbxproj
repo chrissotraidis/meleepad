@@ -69,6 +69,7 @@
 		AA0000000000000000000146 /* Interpreter_LoadStore.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000025A /* Interpreter_LoadStore.cpp */; settings = {COMPILER_FLAGS = "-iquote $(SRCROOT)/ref/ModernGekko/vendor/dolphin/SlippiAdapter/Source -I$(SRCROOT)/ref/ModernGekko/vendor/dolphin/SlippiAdapter/Source"; }; };
 		AA0000000000000000000147 /* StateFile.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000025B /* StateFile.cpp */; settings = {COMPILER_FLAGS = "-iquote $(SRCROOT)/ref/ModernGekko/vendor/dolphin/SlippiAdapter/Source -I$(SRCROOT)/ref/ModernGekko/vendor/dolphin/SlippiAdapter/Source -I$(SRCROOT)/ref/ModernGekko/vendor/dolphin/Externals/LZO -I$(SRCROOT)/ref/ModernGekko/vendor/dolphin/Externals/lz4/lz4/lib"; }; };
 		CC0000000000000000000101 /* MeleePadNSOGCBridge.mm in Sources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000000201 /* MeleePadNSOGCBridge.mm */; };
+		EE0000000000000000000101 /* MeleePadNativeHost.mm in Sources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000000205 /* MeleePadNativeHost.mm */; };
 		CC0000000000000000000102 /* nsogc_protocol.c in Sources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000000211 /* nsogc_protocol.c */; };
 		CC0000000000000000000103 /* NSOGCController.m in Sources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000000213 /* NSOGCController.m */; };
 		CC0000000000000000000104 /* NSOGCManager.m in Sources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000000215 /* NSOGCManager.m */; };
@@ -154,6 +155,8 @@
 		AA000000000000000000025B /* StateFile.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ref/ModernGekko/vendor/dolphin/Source/Core/Core/StateFile.cpp; sourceTree = SOURCE_ROOT; };
 		CC0000000000000000000201 /* MeleePadNSOGCBridge.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = MeleePadNSOGCBridge.mm; sourceTree = "<group>"; };
 		CC0000000000000000000202 /* MeleePadNSOGCBridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MeleePadNSOGCBridge.h; sourceTree = "<group>"; };
+		CC0000000000000000000205 /* MeleePadNativeHost.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = MeleePadNativeHost.mm; sourceTree = "<group>"; };
+		CC0000000000000000000206 /* MeleePadNativeHost.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MeleePadNativeHost.h; sourceTree = "<group>"; };
 		CC0000000000000000000211 /* nsogc_protocol.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = nsogc_protocol.c; sourceTree = "<group>"; };
 		CC0000000000000000000212 /* nsogc_protocol.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = nsogc_protocol.h; sourceTree = "<group>"; };
 		CC0000000000000000000213 /* NSOGCController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = NSOGCController.m; sourceTree = "<group>"; };
@@ -230,6 +233,8 @@
 				AA0000000000000000000210 /* MeleePadGameOverlay.h */,
 				CC0000000000000000000201 /* MeleePadNSOGCBridge.mm */,
 				CC0000000000000000000202 /* MeleePadNSOGCBridge.h */,
+				CC0000000000000000000205 /* MeleePadNativeHost.mm */,
+				CC0000000000000000000206 /* MeleePadNativeHost.h */,
 				CC0000000000000000000401 /* NSOGC */,
 				AA0000000000000000000238 /* MeleePadOnlinePlayViewController.mm */,
 				AA0000000000000000000239 /* MeleePadOnlinePlayViewController.h */,
@@ -430,6 +435,7 @@
 				AA0000000000000000000127 /* MeleePadPublicLobbyClient.m in Sources */,
 				AA0000000000000000000104 /* MeleePadSettings.mm in Sources */,
 				CC0000000000000000000101 /* MeleePadNSOGCBridge.mm in Sources */,
+				EE0000000000000000000101 /* MeleePadNativeHost.mm in Sources */,
 				CC0000000000000000000102 /* nsogc_protocol.c in Sources */,
 				CC0000000000000000000103 /* NSOGCController.m in Sources */,
 				CC0000000000000000000104 /* NSOGCManager.m in Sources */,
@@ -534,6 +540,7 @@
 				GENERATE_INFOPLIST_FILE = NO;
 				HEADER_SEARCH_PATHS = (
 					"$(SRCROOT)/ref/ModernGekko/include",
+					"$(SRCROOT)/ref/melee-pc/src",
 					"$(SRCROOT)/ref/ModernGekko/tools",
 					"$(SRCROOT)/ref/ModernGekko/src",
 					"$(SRCROOT)/ref/ModernGekko/vendor/dolphin/Source/Core",
@@ -618,6 +625,7 @@
 				GENERATE_INFOPLIST_FILE = NO;
 				HEADER_SEARCH_PATHS = (
 					"$(SRCROOT)/ref/ModernGekko/include",
+					"$(SRCROOT)/ref/melee-pc/src",
 					"$(SRCROOT)/ref/ModernGekko/tools",
 					"$(SRCROOT)/ref/ModernGekko/src",
 					"$(SRCROOT)/ref/ModernGekko/vendor/dolphin/Source/Core",

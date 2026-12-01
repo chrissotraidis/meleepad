@@ -81,7 +81,7 @@ tests/test-ios-simulator-savestate-signals.sh
 tests/test-capture-projection-trigger.sh
 tests/test-g8-human-acceptance-harness.sh
 
-prohibited=$(git ls-files | grep -vx 'ref/ModernGekko' | grep -E \
+prohibited=$(git ls-files | grep -vxE 'ref/(ModernGekko|melee-pc)' | grep -E \
   '(^|/)(ref|DerivedData|Provisioned|build[^/]*)/|\.(iso|gcm|ciso|rvz|wia|wbfs|gcz|dylib|ipa|xcarchive|mobileprovision|p12|pem|key|gci|sav|raw|profraw|profdata)$' || true)
 if [[ -n "$prohibited" ]]; then
   echo "prohibited tracked material:" >&2

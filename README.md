@@ -11,9 +11,10 @@
 **Super Smash Bros. Melee on iPhone, iPad, and Apple Silicon Mac.**
 
 Build a native Apple app from your own supported copy of Melee, with touch
-controls, physical-controller support, Metal rendering, and Slippi online play
-on iPhone and iPad. Game code is compiled ahead of time, so no JIT is required
-on iOS or iPadOS.
+controls, physical-controller support and Metal rendering on iPhone and iPad.
+USA v1.02 runs on a native engine built from the completed decompilation of
+Melee, at 60 FPS on an iPhone 14 and an iPad Pro. Game code is compiled ahead
+of time, so no JIT is required on iOS or iPadOS.
 
 Built with [ModernGekko](https://github.com/ExpansionPak/ModernGekko),
 [DolRecomp](https://github.com/ExpansionPak/DolRecomp), and the
@@ -44,8 +45,8 @@ uploading your game file. Details: [portable module backend](docs/PADMINT-MODULE
 You need an Apple Silicon Mac with Xcode, your own GALE01 USA v1.00 or v1.02
 disc image, and AltStore Classic, SideStore or Sideloadly.
 
-1. Once, install the build tools PadMint does not fetch itself: `brew install ripgrep`,
-   then [rustup](https://rustup.rs) and
+1. Once, install the build tools PadMint does not fetch itself: `brew install ripgrep gcc`
+   (GCC compiles the v1.02 native engine), then [rustup](https://rustup.rs) and
    `rustup toolchain install 1.88.0 --target aarch64-apple-ios`.
 2. Download [PadMint](https://github.com/chrissotraidis/padmint/releases/latest),
    unzip it and double-click `PadMint.command`. In the PadMint page that opens in
@@ -61,43 +62,41 @@ With PadMint 0.5.5 or newer you can also choose **This Mac**: PadMint builds
 choose your disc image under **Game Data**.
 
 The IPA and the Mac app contain code translated from your disc: they are yours
-alone; never share them. This covers offline play. Native Slippi online play still needs the
-[developer build](docs/SLIPPI-BUILD.md#playable-private-builds).
+alone; never share them. From a v1.02 disc they also include Slippi's game
+module: see [Slippi support](#slippi-support).
 
 On Windows, PadMint builds the offline game module from your disc with the
 [portable module backend](docs/PADMINT-MODULE.md); see **No Mac?** above.
 
-## Preview 7 (build 29)
+## What's new in 0.4.0
 
-- The in-game three-dot menu groups Slippi, display, controls, game data, and
-  help so its main list fits on an iPad. Existing actions remain available.
-- Peer warnings are shorter and sit below the menu button, away from Slippi's
-  top-left performance message and the match timer. Steady Wi-Fi matches no
-  longer show a persistent status banner.
-- **Slippi Connection Check** remains available from Home Settings and the
-  in-game Slippi menu. It checks the network path and Slippi website response,
-  **not** matchmaking UDP or an opponent's ping.
+- **Native engine for v1.02.** Original Melee on USA v1.02 runs on
+  [melee-pc](https://github.com/999sian/melee-pc), the completed decompilation
+  of Melee. On an iPhone 14 and an iPad Pro (M2), a 10-minute four-player
+  match on Big Blue held 60 FPS with no frame over 20 ms. The home screen,
+  ••• menu, controls, settings and memory card are unchanged, and existing
+  v1.02 saves load as they are. See [the native engine](#the-native-engine-for-v102).
+- The home screen fits a landscape iPhone, and MeleePad has a new icon.
+- If the engine ever stops on its own, MeleePad returns to Home and says so.
+- PadMint builds Slippi's game module from your v1.02 disc. Online matches
+  wait on a Slippi 3.7.0 update: see [Slippi support](#slippi-support).
 
-Build 29 launched on the maintainer's iPad with the game, Slippi module, and
-account ready. An earlier build 28 Unranked match connected and played, but
-showed high peer latency and poor frame pacing. Build 29 changes the menu and
-warnings; it does **not** claim to fix match lag. A build 29 live-match UI retest
-remains open.
-See the [Preview 7 release notes](docs/releases/v0.1.0-preview.7.md) and
-[Slippi build guide](docs/SLIPPI-BUILD.md). [Older release notes](docs/releases/).
+v1.00, Online Play, Slippi and the Mac app keep the static-recompilation
+runtime. See the [release notes](https://github.com/chrissotraidis/meleepad/releases)
+and [older release notes](docs/releases/).
 
 ## Choose an install path
 
 | Goal | Start here |
 |---|---|
 | Play on your own iPhone or iPad | Make your copy with PadMint on an Apple Silicon Mac: see [Get MeleePad](#get-meleepad). |
-| Use Slippi online | Build for USA v1.02 with the [private Slippi build requirements](docs/SLIPPI-BUILD.md#playable-private-builds), then [import your own account](#import-your-slippi-profile-on-iphone-or-ipad). |
+| Use Slippi online | Blocked until MeleePad supports Slippi 3.7.0: see [Slippi support](#slippi-support). |
 | Update an existing installation | Keep the same bundle identifier and signing team. Install a **complete private build** in place to retain app data; the public shell would replace your bundled modules. |
 
 ## How MeleePad works
 
-MeleePad does not depend on a completed source-code decompilation of Melee.
-Instead, it uses **static recompilation**: translating the original game's
+MeleePad's original runtime does not depend on a completed source-code
+decompilation of Melee. Instead, it uses **static recompilation**: translating the original game's
 compiled PowerPC instructions into code that can be compiled for a different
 processor before the app runs.
 
@@ -124,6 +123,21 @@ Dolphin-derived compatibility layer still models the GameCube hardware and
 services the game expects. This is therefore most accurately described as a
 **native static-recompilation compatibility port**, not a traditional
 source-code port and not a stock Dolphin frontend.
+
+### The native engine for v1.02
+
+From 0.4.0, a private iPhone or iPad build also carries a native engine for
+USA v1.02, built on your Mac from [melee-pc](https://github.com/999sian/melee-pc),
+the completed decompilation of Melee ported to Apple hardware. When the
+engine and the imported v1.02 disc image are both present, Original Melee runs
+on it. It holds 60 FPS on an iPad Pro (M2) where the translated module could
+not. The home screen, menus, touch controls, settings and memory card stay the
+same, and the memory card keeps Dolphin's format, so existing saves carry over.
+v1.00, Online Play, Slippi and the macOS app keep the static-recompilation
+runtime described above. The first launch compiles graphics pipelines for
+two to five minutes, depending on the device, and shows "Preparing graphics"
+while it does. Public
+releases contain no engine, as they contain no game module.
 
 The iPhone and iPad app imports a user-supplied game image from Files. The macOS
 app provides a native launcher, Metal rendering, keyboard and controller input,
@@ -173,9 +187,9 @@ contains setup instructions, verified results, and remaining acceptance gates.
 |---|---|---|
 | macOS | Native Apple Silicon launcher and runner, Metal rendering, keyboard and controller profiles, matches, saves, and settings | Final display and worst-frame acceptance work remains |
 | iPhone and iPad | Native app shell, Metal gameplay, touch controls, controller mapping, More menu, exact-image import, persistent saves and settings, and diagnostic export | Serious water, reflection, and shadow rendering defects remain; the full visual, audio, controller, and lifecycle matrix has not passed |
-| Performance | A physical iPad held 59.9–60.0 FPS/VPS at 2x resolution in one observed solo scene | A later Slippi match had high ping, rollback stalls, and a 54.5 FPS median; iPhone 14 heavy-scene slowdowns also remain unresolved |
+| Performance | On the v1.02 native engine, a 10-minute four-player Big Blue match averaged 60.0 FPS on an iPad Pro (M2) and 59.9 FPS on an iPhone 14, with no frame over 20 ms | The first launch prepares graphics for two to five minutes; v1.00 on the translated runtime keeps its iPhone 14 heavy-scene slowdowns; other iPhone models are untested |
 | Experimental multiplayer | Preview 4 fixed-delay Private Room and Direct IP transport, eight-character room codes, temporary peer chat, native Host/Join lobby, compatibility fingerprinting, and synchronized Mac/iPad Simulator runs in both host directions | These custom rooms are separate from Slippi; no public room browser or relay |
-| Distribution | Preview 7 source plus an unsigned, module-free IPA shell; locally generated and signed playable apps | Public IPA is not playable as downloaded; no App Store or TestFlight build; the locally generated game module is not distributed |
+| Distribution | Source plus an unsigned, module-free IPA shell; PadMint builds the game module and native engine from your disc into your own IPA | Public IPA is not playable as downloaded; no App Store or TestFlight build; the game module and engine are never distributed |
 
 The combat-only right-stick mapping has passed a hands-on physical-iPad retest,
 including the required menu/gameplay behavior. The current evidence, remaining
@@ -327,10 +341,14 @@ physical-controller profiles are preserved.
 
 ## Slippi support
 
-MeleePad's iOS/iPadOS Slippi integration has completed real Unranked matches on
-the maintainer's physical iPad, corroborated by game-end logs. Connection
-stability and performance remain under investigation after earlier disconnects
-and a later laggy match. Project Slippi has not endorsed this port.
+From 0.4.0 (build 45), PadMint builds Slippi's game module from your own
+v1.02 disc and Slippi's public code set, and Slippi boots with your imported
+account. **Online matches are blocked for now:** on 17 November 2026 Slippi
+released 3.7.0, with new matchmaking, and its servers now answer MeleePad's
+3.6.4-based Slippi with "Required update available". MeleePad needs its Slippi
+adapter updated to 3.7.0 before matchmaking works again. See
+[the Slippi build guide](docs/SLIPPI-BUILD.md#current-state).
+Project Slippi has not endorsed this port.
 
 Ranked follows Slippi's current access rules. A subscription prompt from
 Slippi is an access gate, not an app failure.
@@ -481,11 +499,15 @@ Built with [ModernGekko](https://github.com/ExpansionPak/ModernGekko), by Hyperw
 ExpansionPak and contributors, and [DolRecomp](https://github.com/ExpansionPak/DolRecomp),
 on the [RecompCore](https://github.com/ExpansionPak/RecompCore) /
 [Dolphin](https://github.com/dolphin-emu/dolphin) runtime. The Apple integration
-builds on [SunPad](https://github.com/chrissotraidis/sunpad). MeleePad's contribution
+builds on [SunPad](https://github.com/chrissotraidis/sunpad). The native v1.02
+engine is [melee-pc](https://github.com/999sian/melee-pc) by 999sian and
+contributors, with Alex Scott's [replay parity work](https://github.com/alexscott2718-gif/melee-pc-parity).
+MeleePad's contribution
 is the Apple app, controls, integration, and game-specific fixes; the underlying
 compiler and runtime remain the work of their upstream authors.
 
-**Maintained dependency forks:** [ModernGekko](https://github.com/chrissotraidis/ModernGekko/tree/codex/meleepad-slippi-preview5),
+**Maintained dependency forks:** [melee-pc](https://github.com/chrissotraidis/melee-pc/tree/meleepad),
+[ModernGekko](https://github.com/chrissotraidis/ModernGekko/tree/codex/meleepad-slippi-preview5),
 [RecompCore](https://github.com/chrissotraidis/RecompCore/tree/codex/meleepad-slippi-preview5),
 [DolRecomp](https://github.com/chrissotraidis/DolRecomp/tree/codex/meleepad-integration-20260914), and
 [ENet](https://github.com/chrissotraidis/enet/tree/codex/meleepad-slippi-preview5).

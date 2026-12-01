@@ -12,9 +12,16 @@ import struct
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-SLIPPI_GAME_SETTINGS = ROOT / "ref/slippi-compatibility/upstream/Data/Sys/GameSettings/GALE01r2.ini"
-SLIPPI_BOOTLOADER = ROOT / "ref/slippi-compatibility/ios-direct-005/SlippiProbe.app/Sys/bootloader.gct"
-SLIPPI_GAME_FILES = ROOT / "ref/slippi-compatibility/ios-direct-005/SlippiProbe.app/Sys/GameFiles/GALE01"
+# scripts/fetch-slippi-data.py: Slippi's pinned public Sys files.
+SLIPPI_SYS = ROOT / "ref/slippi-data/Sys"
+SLIPPI_GAME_SETTINGS = SLIPPI_SYS / "GameSettings/GALE01r2.ini"
+SLIPPI_BOOTLOADER = SLIPPI_SYS / "bootloader.gct"
+SLIPPI_GAME_FILES = SLIPPI_SYS / "GameFiles/GALE01"
+# scripts/build-native-engine.sh: the v1.02 native engine and its pipeline seed.
+NATIVE_ENGINE = ROOT / "ref/melee-pc/build/ios-meleepad/NativeEngine"
+NATIVE_ENGINE_NAME = "gGALE01r2_native.dylib"
+# scripts/build-slippi-module.py: the Slippi v1.02 module.
+SLIPPI_MODULE = Path("/tmp/meleepad-module-ios-device-r2-slippi/gGALE01_recomp.dylib")
 REQUIRED_SLIPPI_CODES = (
     "$Required: General Codes",
     "$Required: Slippi Recording",
@@ -114,6 +121,8 @@ def main():
     args = parser.parse_args()
     if not (args.app / "Info.plist").is_file():
         parser.error("Expected a locally built iOS .app directory")
+    if args.slippi_module is None and args.platform == "device" and SLIPPI_MODULE.is_file():
+        args.slippi_module = SLIPPI_MODULE
     catalog = json.loads((ROOT / "apple/shared/MeleePadRevisions.json").read_text())
     staged = []
     for revision in catalog:
@@ -151,7 +160,15 @@ def main():
             parser.error("pinned Slippi bootloader.gct is missing")
         if not (SLIPPI_GAME_FILES / "MxScn.dat").is_file():
             parser.error("pinned Slippi GALE01 resource pack is missing MxScn.dat")
-    if not staged:
+    native_engine = NATIVE_ENGINE / NATIVE_ENGINE_NAME
+    stage_native = args.platform == "device" and native_engine.is_file()
+    if stage_native:
+        builds = subprocess.check_output(["vtool", "-show-build", str(native_engine)], text=True)
+        if not any(line.strip() == "platform IOS" for line in builds.splitlines()):
+            parser.error("native engine belongs to a different Apple platform")
+        if not (NATIVE_ENGINE / "initial_pipeline_cache.db").is_file():
+            parser.error("native engine pipeline seed is missing; rerun build-native-engine.sh")
+    if not staged and not stage_native:
         parser.error("No matching locally built modules are available")
     # Validate every source before modifying the destination.
     for module, identity, name in staged:
@@ -163,6 +180,12 @@ def main():
         if name == "gGALE01r2_slippi_recomp.dylib" and private_copy.exists():
             shutil.copy2(module, private_copy)
         print(f"Staged {name}; sign the module and app before device installation")
+    if stage_native:
+        shutil.copy2(native_engine, args.app / NATIVE_ENGINE_NAME)
+        resources = args.app / "NativeEngine"
+        resources.mkdir(exist_ok=True)
+        shutil.copy2(NATIVE_ENGINE / "initial_pipeline_cache.db", resources / "initial_pipeline_cache.db")
+        print(f"Staged {NATIVE_ENGINE_NAME}; sign the engine and app before device installation")
     if args.slippi_module:
         settings_destination = args.app / "Sys/GameSettings/GALE01r2.ini"
         if not settings_destination.parent.is_dir():

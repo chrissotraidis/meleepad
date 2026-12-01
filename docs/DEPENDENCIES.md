@@ -8,11 +8,12 @@ The app repository itself is not a GitHub fork of one of these dependencies.
 
 ```text
 MeleePad
-└── ref/ModernGekko
-    └── vendor/dolphin (RecompCore)
-        ├── DolRecomp
-        ├── Externals/enet/enet
-        └── SlippiAdapter/rust (slippi-rust-extensions)
+├── ref/ModernGekko
+│   └── vendor/dolphin (RecompCore)
+│       ├── DolRecomp
+│       ├── Externals/enet/enet
+│       └── SlippiAdapter/rust (slippi-rust-extensions)
+└── ref/melee-pc (native v1.02 engine)
 ```
 
 | Component | MeleePad fork commit | Upstream base |
@@ -21,6 +22,13 @@ MeleePad
 | recompCore | [`3b3ca79afedf467708a42bb79649de814c3d2a3b`](https://github.com/chrissotraidis/RecompCore/commit/3b3ca79afedf467708a42bb79649de814c3d2a3b) | [`e13ab348f13cd67879f6db6e9d7185410f8f62c6`](https://github.com/ExpansionPak/RecompCore/commit/e13ab348f13cd67879f6db6e9d7185410f8f62c6) |
 | dolRecomp | [`7a18425130a98596364d6063a49562d0f731230b`](https://github.com/chrissotraidis/DolRecomp/commit/7a18425130a98596364d6063a49562d0f731230b) | [`93b881c8f73df1d64a88491f2aa50c7c9ed2384d`](https://github.com/ExpansionPak/DolRecomp/commit/93b881c8f73df1d64a88491f2aa50c7c9ed2384d) |
 | enet | [`c8827b136c5681d0b12d30a0746492527d7cfced`](https://github.com/chrissotraidis/enet/commit/c8827b136c5681d0b12d30a0746492527d7cfced) | [`2662c0de09e36f2a2030ccc2c528a3e4c9e8138a`](https://github.com/lsalzman/enet/commit/2662c0de09e36f2a2030ccc2c528a3e4c9e8138a) |
+| meleePc | [`1cfa3ccac5c60912c7758f6e1089e9ecd76794b9`](https://github.com/chrissotraidis/melee-pc/commit/1cfa3ccac5c60912c7758f6e1089e9ecd76794b9) | [`0fb0af3304d3469308b5574369a6ec86f145632f`](https://github.com/999sian/melee-pc/commit/0fb0af3304d3469308b5574369a6ec86f145632f) |
+
+The melee-pc fork adds Alex Scott's replay-parity commits from
+[melee-pc-parity](https://github.com/alexscott2718-gif/melee-pc-parity) and
+MeleePad's embedded engine library (`src/pc/engine.h`). Aurora, SDL3, Dawn and
+the engine's other third-party sources are pinned inside the fork by commit and
+archive hash; `scripts/build-native-engine.sh` downloads them at build time.
 
 Slippi Rust is pinned by the RecompCore gitlink to
 [`4ad5ab440f3d277cfea82accbadfdcdc9510f2f9`](https://github.com/chrissotraidis/slippi-rust-extensions/commit/4ad5ab440f3d277cfea82accbadfdcdc9510f2f9).
