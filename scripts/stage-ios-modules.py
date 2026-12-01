@@ -87,7 +87,7 @@ def require_native_slippi_coverage(module):
             raise ValueError('native Slippi module has an invalid native code range')
         if low <= cursor < high:
             cursor = high
-    if cursor < 0x8066AA10:
+    if cursor < 0x8066AF68:
         raise ValueError('native Slippi module lacks required injected GCT native coverage; vanilla Melee modules are not valid Slippi modules')
     return ranges
 
