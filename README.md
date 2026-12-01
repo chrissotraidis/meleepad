@@ -78,8 +78,8 @@ On Windows, PadMint builds the offline game module from your disc with the
   v1.02 saves load as they are. See [the native engine](#the-native-engine-for-v102).
 - The home screen fits a landscape iPhone, and MeleePad has a new icon.
 - If the engine ever stops on its own, MeleePad returns to Home and says so.
-- PadMint builds Slippi's game module from your v1.02 disc. Online matches
-  wait on a Slippi 3.7.0 update: see [Slippi support](#slippi-support).
+- PadMint builds Slippi's game module from your v1.02 disc, and 0.4.1 updates
+  MeleePad's Slippi to 3.7.0: see [Slippi support](#slippi-support).
 
 v1.00, Online Play, Slippi and the Mac app keep the static-recompilation
 runtime. See the [release notes](https://github.com/chrissotraidis/meleepad/releases)
@@ -90,7 +90,7 @@ and [older release notes](docs/releases/).
 | Goal | Start here |
 |---|---|
 | Play on your own iPhone or iPad | Make your copy with PadMint on an Apple Silicon Mac: see [Get MeleePad](#get-meleepad). |
-| Use Slippi online | Blocked until MeleePad supports Slippi 3.7.0: see [Slippi support](#slippi-support). |
+| Use Slippi online | Make your copy from a USA v1.02 disc with PadMint, then [import your own account](#import-your-slippi-profile-on-iphone-or-ipad). |
 | Update an existing installation | Keep the same bundle identifier and signing team. Install a **complete private build** in place to retain app data; the public shell would replace your bundled modules. |
 
 ## How MeleePad works
@@ -341,13 +341,14 @@ physical-controller profiles are preserved.
 
 ## Slippi support
 
-From 0.4.0 (build 45), PadMint builds Slippi's game module from your own
-v1.02 disc and Slippi's public code set, and Slippi boots with your imported
-account. **Online matches are blocked for now:** on 17 November 2026 Slippi
-released 3.7.0, with new matchmaking, and its servers now answer MeleePad's
-3.6.4-based Slippi with "Required update available". MeleePad needs its Slippi
-adapter updated to 3.7.0 before matchmaking works again. See
-[the Slippi build guide](docs/SLIPPI-BUILD.md#current-state).
+PadMint builds Slippi's game module from your own v1.02 disc and Slippi's
+public code set. From 0.4.1, MeleePad's Slippi follows Slippi 3.7.0, the
+required version since 17 November 2026, so Slippi's servers accept it and the
+Online Play menu opens with your imported account. Slippi matches use the
+translated runtime. Full online matches on 0.4.1 have not been played yet; in
+September 2026 developer builds completed real Unranked matches on the
+maintainer's iPad, with lag and disconnects still under investigation. See
+[how the module is built](docs/SLIPPI-BUILD.md#current-state).
 Project Slippi has not endorsed this port.
 
 Ranked follows Slippi's current access rules. A subscription prompt from

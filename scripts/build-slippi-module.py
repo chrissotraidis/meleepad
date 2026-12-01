@@ -30,10 +30,10 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 V102_DOL_SHA256 = "dc21504513424350bda17a7c65e82371b45112a5dfc1e9f2749a8b7ab0eff646"
 RAM_SIZE = 0x1800000
-CODE_START, CODE_END = 0x8065CC80, 0x8066AA10
+CODE_START, CODE_END = 0x8065CC80, 0x8066AF68
 CODE_HEADER, CODE_FOOTER = bytes.fromhex("00d0c0de00d0c0de"), bytes.fromhex("ff00000000000000")
 INI = ROOT / "ref/slippi-data/Sys/GameSettings/GALE01r2.ini"
-INI_SHA256 = "b30b294df5c0d92deb3129afdfbc894a48aabeb1bce0cf92cce8c4e5408a2587"
+INI_SHA256 = "2392fbc9da281eb8c8ceb5aa13222d45ea83e3cfd38389fec6e0705aead49609"
 PATCH = ROOT / "config/slippi-module-patch.txt"
 REQUIRED_CODES = ("Required: General Codes", "Required: Slippi Recording", "Required: Slippi Online")
 
@@ -68,7 +68,7 @@ def code_list():
                 data += bytes.fromhex(words[1] + words[2])
     data += CODE_FOOTER
     if CODE_START + len(data) != CODE_END:
-        sys.exit("the Slippi code set does not fill 0x8065CC80-0x8066AA10")
+        sys.exit("the Slippi code set does not fill 0x8065CC80-0x8066AF68")
     return data
 
 
