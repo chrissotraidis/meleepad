@@ -1,5 +1,11 @@
 # meleepad status
 
+## To do: week of 7 December 2026
+
+1. **TV retest (Chris).** 0.4.1 (47) with [#63](https://github.com/chrissotraidis/meleepad/pull/63) (TV orientations) is on Chris's iPad. If it passes, release #63 as 0.4.2 with the player check before and after.
+2. **iPhone 14 frame rate ([#64](https://github.com/chrissotraidis/meleepad/issues/64)).** Measure 0.4.1 on Chris's iPhone 14. Melee's demo matches at the title screen give a hands-free test, so it only needs the phone unlocked for about ten minutes.
+3. **Old draft.** Keep or close [#60](https://github.com/chrissotraidis/meleepad/pull/60) (Linux module build).
+
 ## 2026-09-09 — performance session paused; documentation published
 
 The public release remains Preview 4/build 18. Private iPhone build 20 retains
