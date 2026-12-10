@@ -12,7 +12,7 @@ class SDKPrerequisiteTests(unittest.TestCase):
         self.recipe = json.loads((ROOT / 'padmint.json').read_text())
 
     def test_mac_ios_route_is_the_released_one(self):
-        # Macs keep the device-tested route; only Windows uses the portable module.
+        # Macs keep the device-tested route; Windows and Linux use the portable module.
         # Macs also build the native v1.02 engine (scripts/build-native-engine.sh)
         # and the Slippi module (scripts/build-slippi-module.py).
         ios = self.recipe['targets']['ios']
@@ -26,13 +26,22 @@ class SDKPrerequisiteTests(unittest.TestCase):
 
     def test_mac_requirements_stay_on_the_mac(self):
         for tool in self.recipe['requirements']['tools']:
-            if not tool['name'].endswith('/vswhere.exe'):
-                self.assertEqual(tool.get('hosts'), ['macos-arm64'], tool['name'])
+            if tool['name'].endswith('/vswhere.exe'):
+                continue
+            if tool['name'] == 'c++':
+                self.assertEqual(tool.get('hosts'), ['linux-arm64', 'linux-x86_64'], tool['name'])
+                self.assertTrue(tool.get('player'), tool['name'])
+                continue
+            self.assertEqual(tool.get('hosts'), ['macos-arm64'], tool['name'])
 
     def test_host_support_requires_an_explicit_route(self):
         self.assertEqual(set(self.recipe['targets']), {'ios', 'macos'})
         self.assertEqual(self.recipe['targets']['ios']['hosts'],
-                         {'macos-arm64': 'experimental', 'windows-arm64': 'experimental', 'windows-x86_64': 'experimental'})
+                         {'macos-arm64': 'experimental',
+                          'windows-arm64': 'experimental',
+                          'windows-x86_64': 'experimental',
+                          'linux-arm64': 'experimental',
+                          'linux-x86_64': 'experimental'})
         mac = self.recipe['targets']['macos']
         self.assertEqual(mac['hosts'], {'macos-arm64': 'experimental'})
         self.assertEqual((mac['output'], mac['check']), ('zip', 'none'))
@@ -62,13 +71,13 @@ class SDKPrerequisiteTests(unittest.TestCase):
     def test_recipe_requires_safe_revision_aware_packaging(self):
         self.assertEqual(self.recipe['schema_version'], 2)
         ios = self.recipe['targets']['ios']
-        self.assertEqual(ios['ios_module'], {'result': '{work}/module-result.json', 'on': ['windows']})
+        self.assertEqual(ios['ios_module'], {'result': '{work}/module-result.json', 'on': ['windows', 'linux']})
         self.assertEqual(ios['published_app'], 'MeleePad-v{version}-ios-unsigned.ipa')
         self.assertEqual(ios['tools'], ['git', 'cmake', 'ninja', 'llvm', 'libcxx'])
-        windows = [step for step in ios['steps'] if step.get('on') == ['windows']]
-        self.assertEqual(len(windows), 1)
-        self.assertEqual(windows[0]['command'][0], '{python}')
-        self.assertIn('{ios_toolchain}', windows[0]['command'])
+        portable = [step for step in ios['steps'] if step.get('on') == ['windows', 'linux']]
+        self.assertEqual(len(portable), 1)
+        self.assertEqual(portable[0]['command'][0], '{python}')
+        self.assertIn('{ios_toolchain}', portable[0]['command'])
 
     def test_personal_ipa_uses_generic_package_validation(self):
         self.assertEqual(self.recipe['targets']['ios']['check'], 'ipa')
