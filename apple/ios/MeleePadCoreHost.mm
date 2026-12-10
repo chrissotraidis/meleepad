@@ -1427,7 +1427,7 @@ static NSString *MeleePadNetplayFailureMessage(moderngekko::frontend::NetplayExi
         frameMode = _activeFrameMode;
     }
     return [NSString stringWithFormat:
-        @"runtimeState=%@ paused=%d audioInterrupted=%d\n"
+        @"engine=translated runtimeState=%@ paused=%d audioInterrupted=%d\n"
          @"audio callbacks=%llu frames=%llu dmaUnderruns=%llu dmaQueued=%llu dmaTarget=%llu\n"
          @"performanceProfile=%@ profileSource=%@ frameMode=%@\n"
          @"metalDevice=%@ moduleBytes=%llu\n"
