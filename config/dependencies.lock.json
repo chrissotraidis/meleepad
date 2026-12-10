@@ -22,19 +22,19 @@
     },
     "recompCore": {
       "url": "https://github.com/chrissotraidis/RecompCore.git",
-      "revision": "88657e9855589c8a993d083e405004606010f135",
+      "revision": "98515678d87a9fad009508b585cfcfaa9a093a38",
       "upstreamRevision": "e13ab348f13cd67879f6db6e9d7185410f8f62c6",
       "upstreamUrl": "https://github.com/ExpansionPak/RecompCore.git"
     },
     "modernGekko": {
       "url": "https://github.com/chrissotraidis/ModernGekko.git",
-      "revision": "b059fd19837012d93126b0051f321c6dcf47b871",
+      "revision": "cd110392c5284b0954791af48919298ac7bf681b",
       "upstreamRevision": "048c426ba3db0369e40826d22ad3adcce7fe7c58",
       "upstreamUrl": "https://github.com/ExpansionPak/ModernGekko.git"
     }
   },
   "vendorRevisions": {
-    "modernGekkoRecompCoreDolphin": "88657e9855589c8a993d083e405004606010f135"
+    "modernGekkoRecompCoreDolphin": "98515678d87a9fad009508b585cfcfaa9a093a38"
   },
   "references": {
     "sunpad": {

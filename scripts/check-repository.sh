@@ -68,6 +68,7 @@ tests/test-netplay-timebase-telemetry.sh
 tests/test-netplay-canonical-boundary.sh
 tests/test-netplay-internet-rooms.sh
 tests/test-cross-platform-idle-policy.sh
+tests/test-r2-yield-idle.sh
 tests/test-static-recomp-loop-hoists.sh
 tests/test-frame-workload-attribution.sh
 tests/test-texture-pool-attribution.sh
