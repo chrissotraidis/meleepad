@@ -1,10 +1,21 @@
 # meleepad status
 
+## Release hold: TV/HDMI retest
+
+TV and HDMI changes merged on `main` after `v0.4.1` are intentionally held from a public GitHub Release until verified by hand on a physical TV with a controller. TV display and audio behavior often needs iterative hardware fixes, so `v0.4.1` stays the latest public release until that check passes.
+
+Merged PRs on `main` waiting on the next release:
+
+- [#63](https://github.com/chrissotraidis/meleepad/pull/63): Show MeleePad correctly on an iPad TV (extended display / TV orientations).
+- [#85](https://github.com/chrissotraidis/meleepad/pull/85): Pin v1.02 translated-engine yield-return idle on Slippi 3.7.0 (v1.02 menu/load wait loops).
+- [#84](https://github.com/chrissotraidis/meleepad/pull/84): Record `engine=translated` in diagnostics on translated-engine sessions.
+- [#60](https://github.com/chrissotraidis/meleepad/pull/60): Build the iPhone/iPad module on Linux ARM64 and x86-64 (experimental).
+
 ## To do: week of 7 December 2026
 
 1. **TV retest (Chris).** 0.4.1 (47) with [#63](https://github.com/chrissotraidis/meleepad/pull/63) (TV orientations) is on Chris's iPad. If it passes, release #63 as 0.4.2 with the player check before and after.
 2. **iPhone 14 frame rate ([#64](https://github.com/chrissotraidis/meleepad/issues/64)).** Measure 0.4.1 on Chris's iPhone 14. Melee's demo matches at the title screen give a hands-free test, so it only needs the phone unlocked for about ten minutes.
-3. **Old draft.** Keep or close [#60](https://github.com/chrissotraidis/meleepad/pull/60) (Linux module build).
+3. **Old draft.** [#60](https://github.com/chrissotraidis/meleepad/pull/60) (Linux module build) is now merged on `main` and waiting on the next release.
 
 ## 2026-09-09 — performance session paused; documentation published
 
