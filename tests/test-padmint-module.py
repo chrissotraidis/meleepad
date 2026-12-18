@@ -212,6 +212,47 @@ class ModulePreparationTests(unittest.TestCase):
                 module.prepare_sources(source)
         run.assert_not_called()
 
+    def test_local_prepare_sources_initializes_every_locked_submodule(self):
+        source = self.work / 'clean checkout'
+        (source / 'config').mkdir(parents=True)
+        (source / 'config/dependencies.lock.json').write_bytes(
+            (ROOT / 'config/dependencies.lock.json').read_bytes()
+        )
+        initialized = []
+
+        def record_submodule_update(*args, **kwargs):
+            parent = Path(args[2])
+            marker = args.index('--')
+            for name in args[marker + 1:]:
+                initialized.append((parent / name).resolve())
+
+        with mock.patch.object(module, 'ROOT', source.resolve()), \
+                mock.patch.object(module, 'run', side_effect=record_submodule_update), \
+                mock.patch.object(module.dependencies, 'verify') as verify:
+            result = module.prepare_sources(source)
+
+        expected = {path.resolve() for path, _rev in module.dependencies.pins(source.resolve()).values()}
+        self.assertEqual(set(initialized), expected)
+        self.assertIn((source / 'ref/melee-pc').resolve(), initialized)
+        verify.assert_called_once_with(source.resolve())
+        self.assertEqual(result, source.resolve() / 'ref/ModernGekko/vendor/dolphin')
+
+    def test_local_modified_melee_pc_dependency_is_preserved_before_update(self):
+        source = self.work / 'local melee-pc checkout'
+        (source / 'config').mkdir(parents=True)
+        (source / 'config/dependencies.lock.json').write_bytes(
+            (ROOT / 'config/dependencies.lock.json').read_bytes()
+        )
+        melee_pc = source / 'ref/melee-pc'
+        melee_pc.mkdir(parents=True)
+        (melee_pc / '.git').write_text('synthetic gitdir')
+        with mock.patch.object(module, 'ROOT', source.resolve()), \
+                mock.patch.object(module.subprocess, 'check_output', return_value=b' M src/main.c'), \
+                mock.patch.object(module, 'run') as run:
+            with self.assertRaisesRegex(ValueError, 'Preserving modified dependency'):
+                module.prepare_sources(source)
+        run.assert_not_called()
+
     def test_windows_host_environment_uses_available_native_compiler_and_merges_path(self):
         programs = self.work / 'Program Files (x86)'
         installer = programs / 'Microsoft Visual Studio/Installer/vswhere.exe'

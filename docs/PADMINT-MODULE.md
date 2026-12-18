@@ -41,9 +41,11 @@ renaming the module without its identity is insufficient.
 - The extracted DOL must match the same revision's SHA-256 and the extraction
   must contain 1,209 game files. Incompatible or incomplete cached extractions
   are preserved and rejected.
-- The backend initializes only the locked ModernGekko, RecompCore, DolRecomp and
-  ENet submodules. Modified checkouts are preserved and rejected. There are no
-  bootstrap patches, floating source revisions, or game-data downloads.
+- The backend initializes the locked submodules checked by
+  `scripts/dependency-lock.py` (ModernGekko, RecompCore, DolRecomp, ENet and
+  `ref/melee-pc` when pinned in `config/dependencies.lock.json`). Modified
+  checkouts are preserved and rejected. There are no bootstrap patches, floating
+  source revisions, or game-data downloads.
 - An optional `--source-root` uses an already prepared checkout read-only. Its
   lock, gitlinks and clean dependency contents must match the current recipe.
 - Generated chunks are separated by DOL, dependency-lock and generator-option
