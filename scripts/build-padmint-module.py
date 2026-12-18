@@ -60,13 +60,16 @@ def run(*args, env=None, host=False):
 
 def prepare_sources(source_root):
     source_root = source_root.resolve()
-    if json.loads((source_root / 'config/dependencies.lock.json').read_text()) != \
-            json.loads((ROOT / 'config/dependencies.lock.json').read_text()):
+    lock = json.loads((ROOT / 'config/dependencies.lock.json').read_text())
+    if json.loads((source_root / 'config/dependencies.lock.json').read_text()) != lock:
         raise ValueError('Source checkout dependency pins differ; existing sources were preserved')
     if source_root == ROOT:
+        root_submodules = ['ref/ModernGekko']
+        if 'meleePc' in lock.get('repositories', {}):
+            root_submodules.append('ref/melee-pc')
         runtime = ROOT / 'ref/ModernGekko'
         dolphin = runtime / 'vendor/dolphin'
-        for parent, names in ((ROOT, ['ref/ModernGekko']), (runtime, ['vendor/dolphin']),
+        for parent, names in ((ROOT, root_submodules), (runtime, ['vendor/dolphin']),
                               (dolphin, ['DolRecomp', 'Externals/enet/enet'])):
             for name in names:
                 path = parent / name
